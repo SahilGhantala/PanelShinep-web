@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import "@/App.css";
 import {
   Accordion,
@@ -22,12 +22,12 @@ import {
   Sparkles,
   ShieldCheck,
   Truck,
-  PlayCircle,
   ChevronRight,
+  GripVertical,
 } from "lucide-react";
 
 /* ----------------------------- Constants ----------------------------- */
-const WA_NUMBER = "916352000409"; // +91 6352000409
+const WA_NUMBER = "916352000409";
 const WA_BASE_MSG = "Hi, I want to order PanelShine solar cleaning brush";
 const PHONE_TEL = "+916352000409";
 const PHONE_DISPLAY = "+91 63520 00409";
@@ -48,16 +48,85 @@ const SIZES = [
   { id: "12ft", label: "12 ft", actual: 3299, sale: 2199, blurb: "Medium homes · 3–5 kW", popular: true },
   { id: "16ft", label: "16 ft", actual: 3699, sale: 2499, blurb: "Large systems · 6–10 kW+" },
 ];
-
 const WATER_DISCOUNT = 300;
 
 /* ----------------------------- Helpers ----------------------------- */
 const buildWA = (msg) =>
   `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg || WA_BASE_MSG)}`;
-
 const inr = (n) => `₹${n.toLocaleString("en-IN")}`;
 
-/* ----------------------------- Small Components ----------------------------- */
+/* ============================================================
+   LOGO — Solar panel + brush (product-defining)
+   ============================================================ */
+const Logo = ({ size = 36 }) => (
+  <svg
+    viewBox="0 0 48 48"
+    width={size}
+    height={size}
+    aria-label="PanelShine logo"
+    role="img"
+  >
+    <defs>
+      <linearGradient id="psPanel" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stopColor="#0A0A0A" />
+        <stop offset="100%" stopColor="#1E293B" />
+      </linearGradient>
+      <linearGradient id="psBrush" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stopColor="#FFD54F" />
+        <stop offset="100%" stopColor="#FFC107" />
+      </linearGradient>
+    </defs>
+
+    {/* Rounded badge background */}
+    <rect x="1" y="1" width="46" height="46" rx="11" fill="#0A0A0A" />
+
+    {/* Sun in top-right corner (above panel) */}
+    <circle cx="35" cy="13" r="4" fill="#FFC107">
+      <animate attributeName="r" values="3.6;4.4;3.6" dur="2.2s" repeatCount="indefinite" />
+    </circle>
+    {/* Sun rays */}
+    {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
+      <line
+        key={deg}
+        x1="35"
+        y1="13"
+        x2={35 + Math.cos((deg * Math.PI) / 180) * 7.5}
+        y2={13 + Math.sin((deg * Math.PI) / 180) * 7.5}
+        stroke="#FFC107"
+        strokeWidth="1.2"
+        strokeLinecap="round"
+        opacity="0.85"
+      />
+    ))}
+
+    {/* Solar panel (tilted rectangle with grid) */}
+    <g transform="translate(6 20) rotate(-8)">
+      <rect x="0" y="0" width="28" height="18" rx="1.5" fill="url(#psPanel)" stroke="#FFC107" strokeWidth="1" />
+      {/* Grid lines */}
+      <line x1="9.3" y1="1" x2="9.3" y2="17" stroke="#FFC107" strokeWidth="0.6" opacity="0.5" />
+      <line x1="18.6" y1="1" x2="18.6" y2="17" stroke="#FFC107" strokeWidth="0.6" opacity="0.5" />
+      <line x1="1" y1="9" x2="27" y2="9" stroke="#FFC107" strokeWidth="0.6" opacity="0.5" />
+      {/* Shine highlight */}
+      <rect x="1" y="1" width="26" height="3" rx="0.5" fill="#FFC107" opacity="0.25" />
+    </g>
+
+    {/* Brush (diagonal, top-right sweeping down-left across panel) */}
+    <g transform="translate(40 6) rotate(35)">
+      {/* Handle */}
+      <rect x="-1" y="0" width="2" height="18" rx="1" fill="#E6A800" />
+      {/* Brush head (yellow) */}
+      <rect x="-5" y="17" width="10" height="4" rx="1" fill="url(#psBrush)" stroke="#0A0A0A" strokeWidth="0.8" />
+      {/* Bristles */}
+      {[-4, -2.5, -1, 0.5, 2, 3.5].map((x) => (
+        <line key={x} x1={x} y1="21" x2={x} y2="25" stroke="#FFFFFF" strokeWidth="0.7" strokeLinecap="round" opacity="0.9" />
+      ))}
+    </g>
+  </svg>
+);
+
+/* ============================================================
+   Components — Small UI primitives
+   ============================================================ */
 const WhatsAppIcon = ({ className = "w-5 h-5" }) => (
   <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
     <path d="M20.52 3.48A11.78 11.78 0 0 0 12.06 0C5.5 0 .14 5.33.14 11.88a11.7 11.7 0 0 0 1.6 5.93L0 24l6.35-1.67a11.85 11.85 0 0 0 5.7 1.45h.01c6.56 0 11.91-5.33 11.91-11.88a11.78 11.78 0 0 0-3.45-8.42ZM12.06 21.8h-.01a9.86 9.86 0 0 1-5.03-1.38l-.36-.21-3.77.99 1.01-3.67-.24-.38a9.82 9.82 0 0 1-1.52-5.28c0-5.45 4.45-9.88 9.92-9.88a9.86 9.86 0 0 1 9.92 9.89c0 5.45-4.45 9.92-9.92 9.92Zm5.44-7.4c-.3-.15-1.77-.87-2.04-.97-.27-.1-.47-.15-.66.15-.2.3-.76.97-.93 1.17-.17.2-.34.22-.64.07-.3-.15-1.26-.46-2.4-1.48-.88-.79-1.48-1.77-1.65-2.07-.17-.3-.02-.46.13-.61.14-.14.3-.37.45-.55.15-.19.2-.3.3-.5.1-.2.05-.38-.02-.53-.07-.15-.66-1.59-.9-2.18-.24-.57-.48-.5-.66-.51l-.56-.01a1.08 1.08 0 0 0-.78.36c-.27.3-1.02.99-1.02 2.43s1.05 2.82 1.2 3.02c.15.2 2.06 3.14 5 4.4.7.3 1.24.47 1.67.61.7.22 1.33.19 1.83.12.56-.08 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.34Z"/>
@@ -76,8 +145,15 @@ const WABtn = ({ msg, label = "Order on WhatsApp", size = "md", className = "", 
   </a>
 );
 
-const Eyebrow = ({ children }) => <span className="eyebrow">{children}</span>;
+const Eyebrow = ({ children, light }) => (
+  <span className={`eyebrow ${light ? "eyebrow-light" : ""}`}>{children}</span>
+);
 
+const EnergyDivider = () => (
+  <div className="energy-line" aria-hidden="true" />
+);
+
+/* Reveal on scroll */
 const useReveal = () => {
   useEffect(() => {
     const els = document.querySelectorAll(".reveal");
@@ -97,7 +173,103 @@ const useReveal = () => {
   }, []);
 };
 
-/* ----------------------------- Sections ----------------------------- */
+/* Count-up hook */
+const useCountUp = (target, duration = 1600, suffix = "", prefix = "") => {
+  const ref = useRef(null);
+  const [val, setVal] = useState(prefix + "0" + suffix);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            const start = performance.now();
+            const tick = (t) => {
+              const p = Math.min(1, (t - start) / duration);
+              const eased = 1 - Math.pow(1 - p, 3);
+              const n = Math.round(target * eased);
+              setVal(prefix + n.toLocaleString("en-IN") + suffix);
+              if (p < 1) requestAnimationFrame(tick);
+            };
+            requestAnimationFrame(tick);
+            io.disconnect();
+          }
+        });
+      },
+      { threshold: 0.4 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [target, duration, suffix, prefix]);
+  return [ref, val];
+};
+
+/* ============================================================
+   Solar Sun — rotating rays + pulsing core (unique animation)
+   ============================================================ */
+const SolarSun = ({ className = "" }) => (
+  <div className={`solar-sun ${className}`} aria-hidden="true">
+    <div className="solar-sun-rays">
+      {Array.from({ length: 12 }).map((_, i) => (
+        <span key={i} style={{ transform: `rotate(${i * 30}deg)` }} />
+      ))}
+    </div>
+    <div className="solar-sun-rays solar-sun-rays-alt">
+      {Array.from({ length: 12 }).map((_, i) => (
+        <span key={i} style={{ transform: `rotate(${i * 30 + 15}deg)` }} />
+      ))}
+    </div>
+    <div className="solar-sun-core" />
+  </div>
+);
+
+/* Charging solar-panel grid */
+const ChargingGrid = ({ cols = 12, rows = 8, className = "" }) => {
+  const cells = cols * rows;
+  return (
+    <div
+      className={`solar-grid ${className}`}
+      style={{ gridTemplateColumns: `repeat(${cols}, 1fr)`, gridTemplateRows: `repeat(${rows}, 1fr)` }}
+      aria-hidden="true"
+    >
+      {Array.from({ length: cells }).map((_, i) => (
+        <div
+          key={i}
+          className="solar-cell"
+          style={{ animationDelay: `${((i * 97) % (cells * 50)) / 1000}s` }}
+        />
+      ))}
+    </div>
+  );
+};
+
+/* Floating dust particles */
+const DustField = ({ count = 30 }) => (
+  <div className="dust-field" aria-hidden="true">
+    {Array.from({ length: count }).map((_, i) => {
+      const size = 2 + Math.random() * 4;
+      return (
+        <span
+          key={i}
+          className="dust"
+          style={{
+            left: `${Math.random() * 100}%`,
+            width: `${size}px`,
+            height: `${size}px`,
+            animationDuration: `${8 + Math.random() * 12}s`,
+            animationDelay: `${Math.random() * 10}s`,
+            opacity: 0.3 + Math.random() * 0.5,
+          }}
+        />
+      );
+    })}
+  </div>
+);
+
+/* ============================================================
+   Sections
+   ============================================================ */
 const OfferBar = () => (
   <div className="bg-black text-white text-sm overflow-hidden" data-testid="offer-bar">
     <div className="marquee-track py-2.5 font-medium">
@@ -115,11 +287,9 @@ const OfferBar = () => (
 
 const Nav = () => (
   <header className="sticky top-0 z-40 bg-white/85 backdrop-blur border-b border-black/5" data-testid="navbar">
-    <div className="ps-container flex items-center justify-between py-4">
-      <a href="#top" className="flex items-center gap-2" data-testid="logo-link">
-        <div className="w-9 h-9 rounded-xl bg-black flex items-center justify-center">
-          <Sun className="w-5 h-5 text-[color:var(--ps-yellow)]" />
-        </div>
+    <div className="ps-container flex items-center justify-between py-3">
+      <a href="#top" className="flex items-center gap-2.5" data-testid="logo-link">
+        <Logo size={38} />
         <span className="font-display font-bold text-xl tracking-tight">PanelShine</span>
       </a>
       <nav className="hidden md:flex items-center gap-8 text-sm font-medium">
@@ -138,36 +308,56 @@ const Nav = () => (
   </header>
 );
 
+/* Stagger-reveal headline */
+const StaggerHeadline = () => (
+  <h1 className="font-display mt-5 text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.02] tracking-tight">
+    <span className="stagger-word" style={{ animationDelay: "0.1s" }}>Best</span>{" "}
+    <span className="stagger-word" style={{ animationDelay: "0.18s" }}>
+      <span className="hl-underline">Solar</span>
+    </span>{" "}
+    <span className="stagger-word" style={{ animationDelay: "0.26s" }}>
+      <span className="hl-underline">Panel</span>
+    </span>{" "}
+    <span className="stagger-word" style={{ animationDelay: "0.34s" }}>Cleaning</span>{" "}
+    <span className="stagger-word" style={{ animationDelay: "0.42s" }}>Brush</span>
+    <br />
+    <span className="stagger-word" style={{ animationDelay: "0.55s" }}>in</span>{" "}
+    <span className="stagger-word" style={{ animationDelay: "0.63s" }}>India.</span>
+  </h1>
+);
+
 const Hero = () => (
   <section id="top" className="relative overflow-hidden hero-grid" data-testid="hero-section">
-    <div className="ps-container pt-10 md:pt-16 pb-14 md:pb-20 grid md:grid-cols-12 gap-10 items-center">
-      <div className="md:col-span-7 relative z-10 reveal">
-        <div className="inline-flex items-center gap-2 bg-[color:var(--ps-yellow)]/20 border border-[color:var(--ps-yellow)]/60 rounded-full px-3 py-1.5 text-xs font-semibold tracking-wide">
+    {/* Animated sun behind content */}
+    <div className="absolute top-10 -right-20 md:right-0 pointer-events-none opacity-60 md:opacity-90">
+      <SolarSun />
+    </div>
+
+    <div className="ps-container pt-10 md:pt-16 pb-14 md:pb-20 grid md:grid-cols-12 gap-10 items-center relative z-10">
+      <div className="md:col-span-7 relative z-10">
+        <div className="inline-flex items-center gap-2 bg-[color:var(--ps-yellow)]/20 border border-[color:var(--ps-yellow)]/60 rounded-full px-3 py-1.5 text-xs font-semibold tracking-wide stagger-word" style={{ animationDelay: "0s" }}>
           <span className="pulse-dot" />
           Made for Indian rooftops · Trusted by 5000+ homes
         </div>
 
-        <h1 className="font-display mt-5 text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.02] tracking-tight">
-          Best <span className="hl-underline">Solar Panel</span> Cleaning Brush<br />
-          in India.
-        </h1>
+        <StaggerHeadline />
 
-        <h2 className="mt-4 text-lg md:text-xl font-semibold text-black/70">
+        <h2 className="mt-4 text-lg md:text-xl font-semibold text-black/70 stagger-word" style={{ animationDelay: "0.7s" }}>
           Dirty Solar Panels = Power Loss.
         </h2>
 
-        <p className="mt-3 text-base text-black/60 max-w-xl">
+        <p className="mt-3 text-base text-black/60 max-w-xl stagger-word" style={{ animationDelay: "0.85s" }}>
           Increase solar efficiency by up to <span className="font-bold text-black">30%</span> with PanelShine — the telescopic, water-fed cleaning kit engineered for Indian dust, pollution and bird droppings.
         </p>
 
-        <div className="mt-7 flex flex-wrap gap-3">
+        <div className="mt-7 flex flex-wrap gap-3 stagger-word" style={{ animationDelay: "1s" }}>
           <a href="#product" className="btn-primary" data-testid="hero-buy-btn">
             Buy Now <ArrowRight className="w-4 h-4" />
           </a>
           <WABtn label="WhatsApp Order" testId="hero-wa-btn" />
         </div>
 
-        <div className="mt-8 grid grid-cols-3 max-w-lg gap-4">
+        <div className="mt-8 grid grid-cols-3 max-w-lg gap-4 stagger-word" style={{ animationDelay: "1.15s" }}>
           {[
             { icon: <Sun className="w-4 h-4" />, text: "Made for Indian Conditions" },
             { icon: <ShieldCheck className="w-4 h-4" />, text: "Easy DIY Cleaning" },
@@ -183,26 +373,28 @@ const Hero = () => (
         </div>
       </div>
 
-      <div className="md:col-span-5 relative reveal">
-        <div className="relative aspect-square rounded-3xl overflow-hidden bg-[color:var(--ps-gray-100)]">
+      <div className="md:col-span-5 relative">
+        <div className="relative aspect-square rounded-3xl overflow-hidden bg-[color:var(--ps-gray-100)] reveal">
+          {/* Charging solar grid overlay */}
+          <ChargingGrid cols={10} rows={7} className="z-10" />
           <img
             src={AFTER_IMG}
-            alt="PanelShine water-fed telescopic solar panel cleaning brush cleaning Indian rooftop panels"
-            className="w-full h-full object-cover"
+            alt="PanelShine water-fed telescopic solar panel cleaning brush on Indian rooftop"
+            className="w-full h-full object-cover relative z-0"
             loading="eager"
             data-testid="hero-image"
           />
-          <div className="absolute top-4 left-4 bg-black text-white rounded-full px-3 py-1.5 text-xs font-bold tracking-wide">
+          <div className="absolute top-4 left-4 bg-black text-white rounded-full px-3 py-1.5 text-xs font-bold tracking-wide z-20">
             ★ 4.8 (1247 reviews)
           </div>
-          <div className="absolute bottom-4 right-4 bg-white rounded-2xl px-4 py-3 shadow-xl">
+          <div className="absolute bottom-4 right-4 bg-white rounded-2xl px-4 py-3 shadow-xl z-20 float-y">
             <div className="text-[10px] tracking-widest font-semibold text-black/60 uppercase">From</div>
             <div className="font-display text-2xl font-bold leading-none">₹1,999</div>
             <div className="text-[10px] text-black/50 line-through">₹2,999</div>
           </div>
         </div>
 
-        <div className="absolute -bottom-5 -left-5 hidden md:flex items-center gap-3 bg-white border border-black/10 rounded-2xl px-4 py-3 shadow-xl">
+        <div className="absolute -bottom-5 -left-5 hidden md:flex items-center gap-3 bg-white border border-black/10 rounded-2xl px-4 py-3 shadow-xl float-y" style={{ animationDelay: "0.6s" }}>
           <div className="w-9 h-9 rounded-full bg-black flex items-center justify-center">
             <Zap className="w-5 h-5 text-[color:var(--ps-yellow)]" />
           </div>
@@ -213,16 +405,30 @@ const Hero = () => (
         </div>
       </div>
     </div>
+    <EnergyDivider />
   </section>
 );
 
+/* Stat with count-up */
+const AnimatedStat = ({ value, suffix = "", prefix = "", label, icon }) => {
+  const [ref, val] = useCountUp(value, 1800, suffix, prefix);
+  return (
+    <div className="border border-white/10 rounded-2xl p-6 hover:border-[color:var(--ps-yellow)] transition-colors reveal">
+      <div className="w-10 h-10 rounded-xl bg-[color:var(--ps-yellow)] text-black flex items-center justify-center">
+        {icon}
+      </div>
+      <div ref={ref} className="font-display stat-value text-5xl mt-5">{val}</div>
+      <div className="text-white/60 text-sm mt-1">{label}</div>
+    </div>
+  );
+};
+
 const Problem = () => (
-  <section className="bg-[color:var(--ps-black)] text-white py-20 md:py-28 relative grain" data-testid="problem-section">
-    <div className="ps-container grid md:grid-cols-12 gap-10 items-center">
+  <section className="bg-[color:var(--ps-black)] text-white py-20 md:py-28 relative grain overflow-hidden" data-testid="problem-section">
+    <DustField count={35} />
+    <div className="ps-container grid md:grid-cols-12 gap-10 items-center relative z-10">
       <div className="md:col-span-5 reveal">
-        <span className="eyebrow !text-white/80" style={{ color: "rgba(255,255,255,0.8)" }}>
-          The Problem
-        </span>
+        <Eyebrow light>The Problem</Eyebrow>
         <h2 className="font-display text-4xl sm:text-5xl font-bold mt-4 leading-tight">
           Why Solar Panels Lose Efficiency in India
         </h2>
@@ -230,27 +436,18 @@ const Problem = () => (
           Indian rooftops face extreme dust, pollution and bird droppings. Most homeowners lose thousands in electricity savings — without even knowing it.
         </p>
       </div>
-      <div className="md:col-span-7 grid sm:grid-cols-3 gap-4 reveal">
-        {[
-          { n: "30%", l: "Efficiency loss from dust", icon: <Wind className="w-5 h-5" /> },
-          { n: "₹20k+", l: "Lost savings per year", icon: <IndianRupee className="w-5 h-5" /> },
-          { n: "15d", l: "Panels get dirty in", icon: <Sun className="w-5 h-5" /> },
-        ].map((s, i) => (
-          <div key={i} className="border border-white/10 rounded-2xl p-6 hover:border-[color:var(--ps-yellow)] transition-colors" data-testid={`problem-stat-${i}`}>
-            <div className="w-10 h-10 rounded-xl bg-[color:var(--ps-yellow)] text-black flex items-center justify-center">
-              {s.icon}
-            </div>
-            <div className="font-display stat-value text-5xl mt-5">{s.n}</div>
-            <div className="text-white/60 text-sm mt-1">{s.l}</div>
-          </div>
-        ))}
+      <div className="md:col-span-7 grid sm:grid-cols-3 gap-4" data-testid="problem-stats">
+        <AnimatedStat value={30} suffix="%" label="Efficiency loss from dust" icon={<Wind className="w-5 h-5" />} />
+        <AnimatedStat value={20} prefix="₹" suffix="k+" label="Lost savings per year" icon={<IndianRupee className="w-5 h-5" />} />
+        <AnimatedStat value={15} suffix="d" label="Panels get dirty in" icon={<Sun className="w-5 h-5" />} />
       </div>
     </div>
+    <EnergyDivider />
   </section>
 );
 
 const Solution = () => (
-  <section className="py-20 md:py-28" data-testid="solution-section">
+  <section className="py-20 md:py-28 relative" data-testid="solution-section">
     <div className="ps-container grid md:grid-cols-2 gap-12 items-center">
       <div className="reveal order-2 md:order-1">
         <img
@@ -269,7 +466,6 @@ const Solution = () => (
         <p className="mt-4 text-black/60 text-base max-w-md">
           PanelShine gives you a safe, professional-grade cleaning system — without climbing a ladder or hiring a service.
         </p>
-
         <ul className="mt-8 space-y-4">
           {[
             { t: "No ladder required", d: "Telescopic reach up to 16ft cleans from the ground safely." },
@@ -289,27 +485,37 @@ const Solution = () => (
         </ul>
       </div>
     </div>
+    <EnergyDivider />
   </section>
 );
 
 const ProductMain = () => {
   const [sizeId, setSizeId] = useState("12ft");
   const [withWater, setWithWater] = useState(true);
+  const [flipKey, setFlipKey] = useState(0);
   const size = useMemo(() => SIZES.find((s) => s.id === sizeId), [sizeId]);
   const sale = size.sale - (withWater ? 0 : WATER_DISCOUNT);
   const actual = size.actual - (withWater ? 0 : WATER_DISCOUNT);
   const save = actual - sale;
 
+  // Trigger flip on price change
+  useEffect(() => {
+    setFlipKey((k) => k + 1);
+  }, [sizeId, withWater]);
+
   const msg = `Hi, I want to order PanelShine solar cleaning brush — ${size.label}${withWater ? " with Water Flow System" : " without Water Flow"}. Price: ${inr(sale)}`;
 
   return (
-    <section id="product" className="py-20 md:py-28 bg-[color:var(--ps-gray-50)]" data-testid="product-main-section">
+    <section id="product" className="py-20 md:py-28 bg-[color:var(--ps-gray-50)] relative" data-testid="product-main-section">
       <div className="ps-container">
         <div className="grid md:grid-cols-2 gap-12 items-start">
           <div className="reveal">
             <div className="grid grid-cols-5 gap-3">
-              <div className="col-span-5 aspect-square rounded-3xl overflow-hidden bg-white border border-black/5">
+              <div className="col-span-5 aspect-square rounded-3xl overflow-hidden bg-white border border-black/5 relative">
                 <img src={BRUSH_IMG_1} alt="PanelShine cleaning brush in action on solar panels" className="w-full h-full object-cover" loading="lazy" />
+                <div className="absolute top-4 right-4 bg-black text-white text-[10px] tracking-widest uppercase font-bold px-2 py-1 rounded-full flex items-center gap-1.5">
+                  <span className="pulse-dot" /> In Stock
+                </div>
               </div>
               <div className="col-span-2 aspect-[4/3] rounded-2xl overflow-hidden bg-white border border-black/5">
                 <img src={BRUSH_IMG_2} alt="Ultra-soft nylon bristle close-up 18 inch" className="w-full h-full object-cover" loading="lazy" />
@@ -335,7 +541,11 @@ const ProductMain = () => {
             </div>
 
             <div className="mt-6 flex items-end gap-3">
-              <div className="font-display text-5xl font-bold leading-none" data-testid="product-price-sale">
+              <div
+                key={flipKey}
+                className="font-display text-5xl font-bold leading-none price-flip"
+                data-testid="product-price-sale"
+              >
                 {inr(sale)}
               </div>
               <div className="text-black/40 line-through text-lg" data-testid="product-price-actual">{inr(actual)}</div>
@@ -345,7 +555,6 @@ const ProductMain = () => {
             </div>
             <div className="text-xs text-black/50 mt-1">Inclusive of all taxes · Free All-India shipping</div>
 
-            {/* Size selector */}
             <div className="mt-7">
               <div className="flex items-center justify-between mb-3">
                 <div className="text-sm font-bold tracking-wide uppercase">Choose Size</div>
@@ -373,7 +582,6 @@ const ProductMain = () => {
               </div>
             </div>
 
-            {/* Water flow checkbox */}
             <label className="mt-6 flex items-start gap-3 border-2 border-black rounded-2xl p-4 cursor-pointer hover:bg-black/[0.03] transition" data-testid="water-flow-toggle">
               <Checkbox
                 checked={withWater}
@@ -393,7 +601,6 @@ const ProductMain = () => {
               </div>
             </label>
 
-            {/* CTAs */}
             <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
               <WABtn msg={msg} label="Buy Now on WhatsApp" size="lg" testId="product-wa-buy" />
               <a href={`tel:${PHONE_TEL}`} className="btn-outline-dark" data-testid="product-call-btn">
@@ -409,12 +616,13 @@ const ProductMain = () => {
           </div>
         </div>
       </div>
+      <EnergyDivider />
     </section>
   );
 };
 
 const ProductLiquid = () => (
-  <section className="py-20 md:py-28 bg-white" data-testid="product-liquid-section">
+  <section className="py-20 md:py-28 bg-white relative" data-testid="product-liquid-section">
     <div className="ps-container grid md:grid-cols-2 gap-12 items-center">
       <div className="reveal order-2 md:order-1">
         <Eyebrow>Product 02 · Pair With Brush</Eyebrow>
@@ -461,7 +669,7 @@ const ProductLiquid = () => (
       <div className="reveal order-1 md:order-2">
         <div className="relative aspect-[4/5] rounded-3xl overflow-hidden bg-gradient-to-br from-black to-black/80 p-8 flex items-center justify-center">
           <div className="absolute inset-0 opacity-30 grain" />
-          <div className="relative z-10 w-48 md:w-60 aspect-[2/5] rounded-[2rem] bg-gradient-to-b from-[color:var(--ps-yellow)] via-[#FFD54F] to-[#FFA000] shadow-2xl flex flex-col items-center justify-end p-4">
+          <div className="relative z-10 w-48 md:w-60 aspect-[2/5] rounded-[2rem] bg-gradient-to-b from-[color:var(--ps-yellow)] via-[#FFD54F] to-[#FFA000] shadow-2xl flex flex-col items-center justify-end p-4 float-y">
             <div className="w-10 h-10 rounded-full bg-black absolute -top-5 left-1/2 -translate-x-1/2" />
             <div className="w-20 h-3 rounded-full bg-black/80 absolute -top-2 left-1/2 -translate-x-1/2" />
             <div className="bg-black rounded-xl w-full p-3 text-center text-white">
@@ -475,11 +683,70 @@ const ProductLiquid = () => (
         </div>
       </div>
     </div>
+    <EnergyDivider />
   </section>
 );
 
+/* Before/After — drag slider */
+const BeforeAfterSlider = () => {
+  const ref = useRef(null);
+  const [pct, setPct] = useState(50);
+  const dragging = useRef(false);
+
+  const handleMove = (clientX) => {
+    const el = ref.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const p = ((clientX - rect.left) / rect.width) * 100;
+    setPct(Math.max(0, Math.min(100, p)));
+  };
+
+  const onPointerDown = (e) => {
+    dragging.current = true;
+    handleMove(e.clientX);
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+  };
+  const onPointerMove = (e) => { if (dragging.current) handleMove(e.clientX); };
+  const onPointerUp = () => { dragging.current = false; };
+
+  return (
+    <div
+      ref={ref}
+      className="ba-slider aspect-[16/10] md:aspect-[16/9]"
+      style={{ "--ba": `${pct}%` }}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerLeave={onPointerUp}
+      data-testid="ba-slider"
+    >
+      {/* BEFORE (bottom layer — shows on left when handle is centered? We reverse: AFTER is the overlay */}
+      <img src={BEFORE_IMG} alt="Dirty solar panel — 30% power loss before cleaning" loading="lazy" />
+      <div className="ba-after-layer">
+        <img src={AFTER_IMG} alt="Clean solar panel after PanelShine cleaning — 100% performance restored" loading="lazy" />
+      </div>
+
+      {/* Labels */}
+      <span className="ba-label bg-red-600 text-white left-4">BEFORE · 30% Loss</span>
+      <span className="ba-label bg-[color:var(--ps-yellow)] text-black right-4">AFTER · 100%</span>
+
+      {/* Handle */}
+      <div className="ba-handle" aria-label="Drag to reveal">
+        <span className="ba-handle-icon">
+          <GripVertical className="w-5 h-5" strokeWidth={3} />
+        </span>
+      </div>
+
+      {/* Hint */}
+      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-black/80 text-white text-xs font-semibold px-3 py-1.5 rounded-full backdrop-blur flex items-center gap-2 pointer-events-none">
+        <span>← Drag to see the difference →</span>
+      </div>
+    </div>
+  );
+};
+
 const Compare = () => (
-  <section id="compare" className="py-20 md:py-28 bg-[color:var(--ps-gray-50)]" data-testid="compare-section">
+  <section id="compare" className="py-20 md:py-28 bg-[color:var(--ps-gray-50)] relative" data-testid="compare-section">
     <div className="ps-container">
       <div className="max-w-2xl reveal">
         <Eyebrow>The Difference</Eyebrow>
@@ -487,28 +754,12 @@ const Compare = () => (
           Before PanelShine<br /> vs After PanelShine
         </h2>
         <p className="mt-4 text-black/60">
-          The same rooftop, the same panels. Just a 10-minute clean.
+          The same rooftop, the same panels. Just a 10-minute clean. <span className="font-semibold text-black">Drag the handle to compare.</span>
         </p>
       </div>
 
-      <div className="mt-12 grid md:grid-cols-2 gap-6">
-        <div className="ba-wrap reveal" data-testid="compare-before">
-          <img src={BEFORE_IMG} alt="Dirty solar panel with bird droppings and dust — 30% power loss" className="w-full aspect-[4/3] object-cover" loading="lazy" />
-          <div className="absolute inset-0 bg-black/25" />
-          <span className="ba-label bg-red-600 text-white left-4">BEFORE</span>
-          <div className="absolute bottom-4 left-4 right-4 text-white">
-            <div className="font-display font-bold text-3xl leading-none">20–30%</div>
-            <div className="text-sm mt-1 opacity-90">Power Loss · Every single day</div>
-          </div>
-        </div>
-        <div className="ba-wrap reveal" data-testid="compare-after">
-          <img src={AFTER_IMG} alt="Clean solar panel after PanelShine — 100% performance" className="w-full aspect-[4/3] object-cover" loading="lazy" />
-          <span className="ba-label bg-[color:var(--ps-yellow)] text-black right-4">AFTER</span>
-          <div className="absolute bottom-4 left-4 right-4 text-white">
-            <div className="font-display font-bold text-3xl leading-none">100%</div>
-            <div className="text-sm mt-1 opacity-90">Performance restored · Max output</div>
-          </div>
-        </div>
+      <div className="mt-12 reveal">
+        <BeforeAfterSlider />
       </div>
 
       <div className="mt-10 flex flex-wrap gap-3 reveal">
@@ -516,11 +767,12 @@ const Compare = () => (
         <a href="#product" className="btn-dark" data-testid="compare-buy-btn">Shop Brush <ArrowRight className="w-4 h-4" /></a>
       </div>
     </div>
+    <EnergyDivider />
   </section>
 );
 
 const SizeGuide = () => (
-  <section id="sizes" className="py-20 md:py-28" data-testid="size-guide-section">
+  <section id="sizes" className="py-20 md:py-28 relative" data-testid="size-guide-section">
     <div className="ps-container">
       <div className="max-w-3xl reveal">
         <Eyebrow>Size Guide</Eyebrow>
@@ -561,6 +813,7 @@ const SizeGuide = () => (
         ))}
       </div>
     </div>
+    <EnergyDivider />
   </section>
 );
 
@@ -572,10 +825,11 @@ const Benefits = () => {
     { n: "04", t: "Panel-safe soft bristles", d: "Ultra-soft nylon bristles won't scratch the anti-reflective coating.", icon: <Sparkles className="w-5 h-5" /> },
   ];
   return (
-    <section className="py-20 md:py-28 bg-[color:var(--ps-black)] text-white" data-testid="benefits-section">
-      <div className="ps-container">
+    <section className="py-20 md:py-28 bg-[color:var(--ps-black)] text-white relative overflow-hidden" data-testid="benefits-section">
+      <DustField count={20} />
+      <div className="ps-container relative z-10">
         <div className="max-w-2xl reveal">
-          <span className="eyebrow" style={{ color: "rgba(255,255,255,0.75)" }}>Benefits</span>
+          <Eyebrow light>Benefits</Eyebrow>
           <h2 className="font-display text-4xl sm:text-5xl font-bold mt-4 leading-tight">
             Benefits of Solar<br /> Panel Cleaning
           </h2>
@@ -595,6 +849,7 @@ const Benefits = () => {
           ))}
         </div>
       </div>
+      <EnergyDivider />
     </section>
   );
 };
@@ -606,7 +861,7 @@ const HowItWorks = () => {
     { t: "Clean panels", d: "Glide the soft nylon brush across panels. Dust, droppings and grime lift off instantly.", icon: <Sparkles className="w-5 h-5" /> },
   ];
   return (
-    <section className="py-20 md:py-28" data-testid="how-it-works-section">
+    <section className="py-20 md:py-28 relative" data-testid="how-it-works-section">
       <div className="ps-container">
         <div className="max-w-2xl reveal">
           <Eyebrow>How it Works</Eyebrow>
@@ -620,7 +875,7 @@ const HowItWorks = () => {
           {steps.map((s, i) => (
             <div key={i} className="relative reveal" data-testid={`step-${i + 1}`}>
               <div className="num-outline">0{i + 1}</div>
-              <div className="mt-4 w-12 h-12 rounded-full bg-[color:var(--ps-yellow)] flex items-center justify-center">
+              <div className="mt-4 w-12 h-12 rounded-full bg-[color:var(--ps-yellow)] flex items-center justify-center float-y" style={{ animationDelay: `${i * 0.3}s` }}>
                 {s.icon}
               </div>
               <div className="font-display font-bold text-2xl mt-4">{s.t}</div>
@@ -629,6 +884,7 @@ const HowItWorks = () => {
           ))}
         </div>
       </div>
+      <EnergyDivider />
     </section>
   );
 };
@@ -640,7 +896,7 @@ const Testimonials = () => {
     { name: "Arjun Patel", city: "Bangalore", text: "Solid build quality. The water-fed system really helps with bird droppings. Wish I had bought this a year ago.", size: "16ft Brush" },
   ];
   return (
-    <section className="py-20 md:py-28 bg-[color:var(--ps-gray-50)]" data-testid="testimonials-section">
+    <section className="py-20 md:py-28 bg-[color:var(--ps-gray-50)] relative" data-testid="testimonials-section">
       <div className="ps-container">
         <div className="flex flex-wrap items-end justify-between gap-6 reveal">
           <div className="max-w-xl">
@@ -677,12 +933,13 @@ const Testimonials = () => {
           ))}
         </div>
       </div>
+      <EnergyDivider />
     </section>
   );
 };
 
 const Policy = () => (
-  <section className="py-20 md:py-28" data-testid="policy-section">
+  <section className="py-20 md:py-28 relative" data-testid="policy-section">
     <div className="ps-container grid md:grid-cols-2 gap-12 items-center">
       <div className="reveal">
         <Eyebrow>Our Policy</Eyebrow>
@@ -727,6 +984,7 @@ const Policy = () => (
         ))}
       </div>
     </div>
+    <EnergyDivider />
   </section>
 );
 
@@ -740,7 +998,7 @@ const FAQSection = () => {
     { q: "Do you ship across India?", a: "Yes, we ship pan-India with free shipping. Most orders are dispatched within 24 hours." },
   ];
   return (
-    <section id="faq" className="py-20 md:py-28 bg-[color:var(--ps-gray-50)]" data-testid="faq-section">
+    <section id="faq" className="py-20 md:py-28 bg-[color:var(--ps-gray-50)] relative" data-testid="faq-section">
       <div className="ps-container grid md:grid-cols-12 gap-12">
         <div className="md:col-span-5 reveal">
           <Eyebrow>FAQ</Eyebrow>
@@ -765,6 +1023,7 @@ const FAQSection = () => {
           </Accordion>
         </div>
       </div>
+      <EnergyDivider />
     </section>
   );
 };
@@ -772,6 +1031,10 @@ const FAQSection = () => {
 const FinalCTA = () => (
   <section className="py-20 md:py-28 relative overflow-hidden bg-[color:var(--ps-yellow)]" data-testid="final-cta-section">
     <div className="absolute inset-0 grain" />
+    {/* Big sun behind */}
+    <div className="absolute -top-20 -right-20 opacity-40 hidden md:block">
+      <SolarSun />
+    </div>
     <div className="ps-container relative">
       <div className="max-w-3xl reveal">
         <Eyebrow>Order Today</Eyebrow>
@@ -796,10 +1059,8 @@ const Footer = () => (
   <footer className="bg-black text-white py-14" data-testid="footer">
     <div className="ps-container grid md:grid-cols-4 gap-8">
       <div className="md:col-span-2">
-        <div className="flex items-center gap-2">
-          <div className="w-9 h-9 rounded-xl bg-[color:var(--ps-yellow)] flex items-center justify-center">
-            <Sun className="w-5 h-5 text-black" />
-          </div>
+        <div className="flex items-center gap-2.5">
+          <Logo size={42} />
           <span className="font-display font-bold text-xl">PanelShine</span>
         </div>
         <p className="mt-4 text-white/60 text-sm max-w-sm">

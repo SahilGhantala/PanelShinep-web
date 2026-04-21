@@ -213,3 +213,205 @@ body {
 
 /* Image perf */
 img { content-visibility: auto; }
+
+/* ============================================================
+   SOLAR-THEMED ANIMATIONS
+   ============================================================ */
+
+/* 1. Animated Sun with rotating rays */
+.solar-sun {
+    position: relative;
+    width: 180px; height: 180px;
+    display: inline-block;
+}
+.solar-sun-core {
+    position: absolute; inset: 30%;
+    background: radial-gradient(circle, #FFE27A 0%, var(--ps-yellow) 55%, var(--ps-yellow-dark) 100%);
+    border-radius: 50%;
+    box-shadow: 0 0 40px 10px rgba(255, 193, 7, 0.6), 0 0 80px 20px rgba(255, 193, 7, 0.25);
+    animation: sun-pulse 3s ease-in-out infinite;
+}
+.solar-sun-rays { position: absolute; inset: 0; animation: sun-spin 22s linear infinite; }
+.solar-sun-rays span {
+    position: absolute; left: 50%; top: 50%;
+    width: 3px; height: 28px; margin-left: -1.5px; margin-top: -90px;
+    background: linear-gradient(to top, var(--ps-yellow), transparent);
+    border-radius: 3px;
+    transform-origin: center 90px;
+}
+.solar-sun-rays-alt { animation: sun-spin 30s linear infinite reverse; }
+.solar-sun-rays-alt span { height: 14px; margin-top: -90px; opacity: 0.6; }
+@keyframes sun-spin { to { transform: rotate(360deg); } }
+@keyframes sun-pulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 40px 10px rgba(255,193,7,0.6), 0 0 80px 20px rgba(255,193,7,0.25); }
+    50% { transform: scale(1.06); box-shadow: 0 0 60px 18px rgba(255,193,7,0.75), 0 0 120px 40px rgba(255,193,7,0.35); }
+}
+
+/* 2. Solar panel grid that charges up */
+.solar-grid {
+    position: absolute; inset: 0;
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    grid-template-rows: repeat(8, 1fr);
+    gap: 2px; padding: 2px;
+    pointer-events: none;
+    opacity: 0.45;
+}
+.solar-cell {
+    background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+    border: 1px solid rgba(255, 193, 7, 0.12);
+    border-radius: 2px;
+    animation: cell-charge 4s ease-in-out infinite;
+}
+@keyframes cell-charge {
+    0%, 100% { background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%); box-shadow: none; }
+    50% { background: linear-gradient(135deg, var(--ps-yellow-dark), var(--ps-yellow)); box-shadow: 0 0 12px rgba(255, 193, 7, 0.8); }
+}
+
+/* 3. Floating dust particles */
+.dust-field { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.dust {
+    position: absolute; width: 4px; height: 4px;
+    background: rgba(255, 255, 255, 0.4); border-radius: 50%;
+    animation: dust-drift linear infinite;
+}
+@keyframes dust-drift {
+    0% { transform: translate(0, 100vh) scale(0); opacity: 0; }
+    10% { opacity: 1; transform: translate(20px, 80vh) scale(1); }
+    90% { opacity: 0.8; }
+    100% { transform: translate(-60px, -10vh) scale(0.5); opacity: 0; }
+}
+
+/* 4. Energy line flowing */
+.energy-line {
+    position: relative; height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(255, 193, 7, 0.15), transparent);
+    overflow: hidden;
+}
+.energy-line::after {
+    content: ""; position: absolute; top: 0; left: -20%;
+    width: 20%; height: 100%;
+    background: linear-gradient(90deg, transparent, var(--ps-yellow), transparent);
+    animation: energy-flow 3s linear infinite;
+    box-shadow: 0 0 12px var(--ps-yellow);
+}
+@keyframes energy-flow { to { left: 120%; } }
+
+/* 5. Efficiency gauge conic */
+.gauge-ring {
+    width: 72px; height: 72px; border-radius: 50%;
+    background: conic-gradient(var(--ps-yellow) 0deg, var(--ps-yellow) var(--pct, 0deg), rgba(0,0,0,0.08) var(--pct, 0deg));
+    display: flex; align-items: center; justify-content: center;
+    transition: --pct 1.5s ease;
+    position: relative;
+}
+.gauge-ring::before {
+    content: ""; position: absolute; inset: 6px;
+    background: #fff; border-radius: 50%;
+}
+
+/* 6. Price flip animation */
+@keyframes price-flip {
+    0% { transform: rotateX(0deg); opacity: 1; }
+    50% { transform: rotateX(90deg); opacity: 0; }
+    100% { transform: rotateX(0deg); opacity: 1; }
+}
+.price-flip { animation: price-flip 0.5s ease; display: inline-block; transform-origin: center; }
+
+/* 7. Button solar glow */
+.btn-primary { position: relative; overflow: hidden; }
+.btn-primary::before {
+    content: ""; position: absolute; top: -50%; left: -60%;
+    width: 40%; height: 200%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
+    transform: skewX(-20deg);
+    animation: btn-shimmer 3s ease-in-out infinite;
+}
+@keyframes btn-shimmer {
+    0%, 100% { left: -60%; }
+    50% { left: 120%; }
+}
+
+/* 8. Brush sweep hero accent */
+@keyframes brush-sweep {
+    0%, 100% { transform: translateX(0) rotate(-4deg); }
+    50% { transform: translateX(20px) rotate(4deg); }
+}
+.brush-bob { animation: brush-sweep 5s ease-in-out infinite; transform-origin: top center; }
+
+/* 9. Floating element */
+@keyframes float-y {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+}
+.float-y { animation: float-y 4s ease-in-out infinite; }
+
+/* 10. Before/after slider */
+.ba-slider { position: relative; overflow: hidden; border-radius: 1.5rem; cursor: ew-resize; user-select: none; }
+.ba-slider img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
+.ba-slider .ba-after-layer {
+    position: absolute; inset: 0; overflow: hidden;
+    clip-path: inset(0 0 0 var(--ba, 50%));
+    transition: clip-path 0.08s linear;
+}
+.ba-handle {
+    position: absolute; top: 0; bottom: 0; left: var(--ba, 50%);
+    width: 3px; background: #fff;
+    box-shadow: 0 0 0 1px rgba(0,0,0,0.2), 0 0 24px rgba(255, 193, 7, 0.8);
+    transform: translateX(-50%);
+}
+.ba-handle::after {
+    content: ""; position: absolute; top: 50%; left: 50%;
+    width: 48px; height: 48px; border-radius: 50%;
+    background: var(--ps-yellow); border: 3px solid #fff;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 6px 24px rgba(0,0,0,0.3);
+    display: flex; align-items: center; justify-content: center;
+}
+.ba-handle-icon {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    color: var(--ps-black); font-weight: 900; font-size: 18px; z-index: 2;
+}
+
+/* 11. Count-up shimmer for big numbers */
+.count-up {
+    display: inline-block;
+    background: linear-gradient(180deg, #fff 50%, rgba(255,255,255,0.85) 100%);
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent;
+}
+
+/* 12. Circuit lines decoration */
+.circuit::before, .circuit::after {
+    content: ""; position: absolute;
+    background-image:
+        linear-gradient(90deg, transparent 48%, rgba(255,193,7,0.2) 48%, rgba(255,193,7,0.2) 52%, transparent 52%),
+        linear-gradient(transparent 48%, rgba(255,193,7,0.2) 48%, rgba(255,193,7,0.2) 52%, transparent 52%);
+    background-size: 40px 40px;
+    pointer-events: none;
+}
+.circuit::before { top: 0; left: 0; right: 0; height: 120px; opacity: 0.5; mask-image: linear-gradient(to bottom, #000, transparent); }
+
+/* Reduce motion */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* 13. Stagger word reveal (hero) */
+.stagger-word {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(40px);
+    animation: word-in 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+@keyframes word-in {
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* 14. Logo spin */
+.logo-spin { animation: sun-spin 20s linear infinite; }
+
+/* 15. Eyebrow on dark */
+.eyebrow-light { color: rgba(255, 255, 255, 0.8); }
+.eyebrow-light::before { background: rgba(255, 255, 255, 0.8); }
