@@ -29,10 +29,11 @@ import {
 } from "lucide-react";
 
 /* ----------------------------- Constants ----------------------------- */
-const WA_NUMBER = "916352000409";
+const WA_NUMBER = "918238378852";
 const WA_BASE_MSG = "Hi, I want to order PanelShine solar cleaning brush";
-const PHONE_TEL = "+916352000409";
-const PHONE_DISPLAY = "+91 63520 00409";
+const PHONE_TEL = "+918238378852";
+const PHONE_DISPLAY = "+91 82383 78852";
+const EMAIL = "panelshine.ltd@gmail.com";
 
 const BRUSH_IMG_1 =
   "https://customer-assets.emergentagent.com/job_37e035fb-d510-4e9a-9d2d-ba5ce294bd51/artifacts/u1w02wae_brush%201.png";
@@ -1251,9 +1252,10 @@ const Footer = () => (
         <p className="mt-4 text-white/60 text-sm max-w-sm">
           India's trusted solar panel cleaning brand. Engineered for rooftops in Indian conditions — dust, pollution, droppings, sunshine.
         </p>
-        <div className="mt-5 text-sm text-white/60">
+        <div className="mt-5 text-sm text-white/60 space-y-1.5">
           <div>Surat, Gujarat, India</div>
-          <a href={`tel:${PHONE_TEL}`} className="hover:text-white">{PHONE_DISPLAY}</a>
+          <a href={`tel:${PHONE_TEL}`} className="block hover:text-white" data-testid="footer-phone">{PHONE_DISPLAY}</a>
+          <a href={`mailto:${EMAIL}`} className="block hover:text-white" data-testid="footer-email">{EMAIL}</a>
         </div>
       </div>
       <div>
@@ -1271,6 +1273,7 @@ const Footer = () => (
           <li><a href="#faq" className="hover:text-white">FAQ</a></li>
           <li><a href={buildWA()} target="_blank" rel="noreferrer" className="hover:text-white">WhatsApp</a></li>
           <li><a href={`tel:${PHONE_TEL}`} className="hover:text-white">Call</a></li>
+          <li><a href={`mailto:${EMAIL}`} className="hover:text-white">Email</a></li>
         </ul>
       </div>
     </div>
@@ -1381,12 +1384,17 @@ const Wholesale = () => {
             </div>
 
             <WABtn msg={msg} label="Send Inquiry on WhatsApp" size="lg" className="mt-8 w-full" testId="wholesale-wa-btn" />
-            <a href={`tel:${PHONE_TEL}`} className="mt-3 w-full btn-outline-light" data-testid="wholesale-call-btn">
-              <Phone className="w-4 h-4" /> Or call {PHONE_DISPLAY}
-            </a>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <a href={`tel:${PHONE_TEL}`} className="btn-outline-light" data-testid="wholesale-call-btn">
+                <Phone className="w-4 h-4" /> Call
+              </a>
+              <a href={`mailto:${EMAIL}?subject=PanelShine%20Wholesale%20Inquiry&body=${encodeURIComponent(msg)}`} className="btn-outline-light" data-testid="wholesale-email-btn">
+                <MessageCircle className="w-4 h-4" /> Email
+              </a>
+            </div>
 
             <div className="mt-5 text-[11px] text-white/50 text-center">
-              We reply to bulk inquiries within 2 working hours.
+              {PHONE_DISPLAY} · {EMAIL} · Reply within 2 working hours
             </div>
           </div>
         </div>
