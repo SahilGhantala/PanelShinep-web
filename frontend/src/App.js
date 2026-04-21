@@ -45,7 +45,7 @@ const BEFORE_IMG =
 const AFTER_IMG =
   "https://customer-assets.emergentagent.com/job_37e035fb-d510-4e9a-9d2d-ba5ce294bd51/artifacts/gb9ha0mi_after%20image.png";
 const LIQUID_IMG =
-  "https://customer-assets.emergentagent.com/job_clean-panels-fast/artifacts/34zi93nt_ChatGPT%20Image%20Apr%2021%2C%202026%2C%2003_16_57%20PM.png";
+  "https://customer-assets.emergentagent.com/job_clean-panels-fast/artifacts/2iolyj5x_liquied.png";
 
 const SIZES = [
   { id: "8ft", label: "8 ft", actual: 2999, sale: 1999, blurb: "Small rooftops · 1–2 kW" },
@@ -55,7 +55,7 @@ const SIZES = [
 const WATER_DISCOUNT = 300;
 
 /* YouTube demo video */
-const YT_ID = "8dsV3q37Ysg";
+const YT_ID = "g83u3av3lBI";
 const YT_THUMB = `https://img.youtube.com/vi/${YT_ID}/maxresdefault.jpg`;
 const YT_EMBED = `https://www.youtube.com/embed/${YT_ID}?autoplay=1&rel=0&modestbranding=1`;
 
@@ -343,11 +343,12 @@ const Nav = () => (
         <Logo size={38} />
         <span className="font-display font-bold text-xl tracking-tight">PanelShine</span>
       </a>
-      <nav className="hidden md:flex items-center gap-8 text-sm font-medium">
+      <nav className="hidden md:flex items-center gap-7 text-sm font-medium">
         <a href="#product" className="hover:text-black/70" data-testid="nav-product">Product</a>
         <a href="#watch-demo" className="hover:text-black/70" data-testid="nav-demo">Demo</a>
         <a href="#compare" className="hover:text-black/70" data-testid="nav-compare">Before/After</a>
         <a href="#sizes" className="hover:text-black/70" data-testid="nav-sizes">Size Guide</a>
+        <a href="#wholesale" className="hover:text-black/70 text-[color:var(--ps-yellow-dark)] font-semibold" data-testid="nav-wholesale">Wholesale</a>
         <a href="#faq" className="hover:text-black/70" data-testid="nav-faq">FAQ</a>
       </nav>
       <div className="flex items-center gap-2">
@@ -390,7 +391,7 @@ const EfficiencyGauge = ({ target = 100 }) => {
       (entries) => {
         entries.forEach((e) => {
           if (e.isIntersecting) {
-            setOffset(circ * (1 - 0.75)); // fills to 75% of ring
+            setOffset(0); // fills ring to 100%
             io.disconnect();
           }
         });
@@ -625,8 +626,8 @@ const Solution = () => (
     <div className="ps-container grid md:grid-cols-2 gap-12 items-center">
       <div className="reveal order-2 md:order-1">
         <img
-          src={BRUSH_IMG_3}
-          alt="Telescopic solar panel cleaning brush with water-fed system against Indian sky"
+          src={BRUSH_IMG_1}
+          alt="PanelShine telescopic water-fed brush cleaning solar panels — safe DIY cleaning"
           className="rounded-3xl w-full aspect-[4/5] object-cover"
           loading="lazy"
           data-testid="solution-image"
@@ -635,15 +636,15 @@ const Solution = () => (
       <div className="reveal order-1 md:order-2">
         <Eyebrow>The Solution</Eyebrow>
         <h2 className="font-display text-4xl sm:text-5xl font-bold mt-4 leading-tight">
-          How to Clean Solar Panels<br /> at Home in India
+          A safer, smarter way<br /> to clean solar panels
         </h2>
         <p className="mt-4 text-black/60 text-base max-w-md">
-          PanelShine gives you a safe, professional-grade cleaning system — without climbing a ladder or hiring a service.
+          PanelShine gives you a professional-grade cleaning system for your rooftop — without climbing a ladder or hiring a service.
         </p>
         <ul className="mt-8 space-y-4">
           {[
             { t: "No ladder required", d: "Telescopic reach up to 16ft cleans from the ground safely." },
-            { t: "Easy DIY solution", d: "Soft nylon bristles + water-fed system. Attach, extend, clean." },
+            { t: "Easy DIY cleaning", d: "Soft nylon bristles + water-fed system. Attach, extend, clean." },
             { t: "One-time investment", d: "Pays for itself in the first month with restored solar output." },
           ].map((i, k) => (
             <li key={k} className="flex gap-4" data-testid={`solution-point-${k}`}>
@@ -823,20 +824,17 @@ const ProductLiquid = () => (
         </ul>
 
         <div className="mt-7 flex items-end gap-3">
-          <div className="font-display text-4xl font-bold leading-none">₹499</div>
+          <div className="font-display text-4xl font-bold leading-none">₹600</div>
           <div className="text-black/40 line-through">₹799</div>
-          <div className="bg-black text-white text-xs font-bold px-2.5 py-1 rounded-full">Save ₹300</div>
+          <div className="bg-black text-white text-xs font-bold px-2.5 py-1 rounded-full">Save ₹199</div>
         </div>
 
         <div className="mt-5 flex flex-wrap gap-3">
           <WABtn
-            msg="Hi, I want to order PanelShine Eco-Friendly Cleaning Liquid (₹499)"
+            msg="Hi, I want to order PanelShine Eco-Friendly Cleaning Liquid (₹600)"
             label="Order Liquid on WhatsApp"
             testId="liquid-wa-btn"
           />
-          <a href="#product" className="btn-outline-dark" data-testid="liquid-combo-btn">
-            Get Combo Offer <ChevronRight className="w-4 h-4" />
-          </a>
         </div>
       </div>
 
@@ -865,7 +863,7 @@ const ProductLiquid = () => (
               <div className="text-[10px] tracking-widest uppercase text-black/50">Concentration</div>
               <div className="font-display font-bold text-sm mt-0.5">1 L cleans 150+ panels</div>
             </div>
-            <div className="font-display font-bold text-xl">₹499</div>
+            <div className="font-display font-bold text-xl">₹600</div>
           </div>
         </div>
       </div>
@@ -1264,6 +1262,7 @@ const Footer = () => (
           <li><a href="#product" className="hover:text-white">Cleaning Brush</a></li>
           <li><a href="#product" className="hover:text-white">Cleaning Liquid</a></li>
           <li><a href="#sizes" className="hover:text-white">Size Guide</a></li>
+          <li><a href="#wholesale" className="hover:text-white text-[color:var(--ps-yellow)]">Wholesale / Bulk</a></li>
         </ul>
       </div>
       <div>
@@ -1295,7 +1294,107 @@ const FloatingWA = () => (
   </a>
 );
 
-/* Dedicated Video Demo section */
+/* Wholesale / Bulk Inquiry section */
+const Wholesale = () => {
+  const [qty, setQty] = useState(50);
+  const [role, setRole] = useState("Solar Installer");
+  const roles = ["Solar Installer", "Distributor / Reseller", "Housing Society", "Industrial / Commercial", "Other"];
+  const msg = `Hi, I'd like to make a WHOLESALE / BULK inquiry for PanelShine. Role: ${role}. Quantity: ${qty} units. Please share bulk pricing and dealer terms.`;
+  return (
+    <section id="wholesale" className="py-20 md:py-28 bg-[color:var(--ps-yellow)] relative overflow-hidden" data-testid="wholesale-section">
+      <div className="absolute inset-0 grain" />
+      <div className="absolute -top-32 -right-24 w-[420px] h-[420px] rounded-full bg-white/30 blur-3xl" />
+      <div className="ps-container relative z-10 grid md:grid-cols-12 gap-10 items-start">
+        <div className="md:col-span-6 reveal">
+          <Eyebrow>Wholesale · Bulk · B2B</Eyebrow>
+          <h2 className="font-display text-4xl sm:text-5xl font-bold mt-4 leading-tight">
+            Become a PanelShine<br /> dealer or distributor
+          </h2>
+          <p className="mt-4 text-black/75 max-w-md text-base">
+            Running a solar installation business? Own a housing society? Buying for a commercial/industrial site? Get bulk pricing, co-branded packaging options, and priority dispatch across India.
+          </p>
+
+          <div className="mt-8 grid grid-cols-3 gap-4">
+            {[
+              { n: "25%+", l: "Bulk discount" },
+              { n: "48hr", l: "Priority dispatch" },
+              { n: "All India", l: "Distribution" },
+            ].map((b, i) => (
+              <div key={i} className="bg-black/90 rounded-2xl p-4 text-white">
+                <div className="font-display font-bold text-2xl text-[color:var(--ps-yellow)]">{b.n}</div>
+                <div className="text-[11px] uppercase tracking-widest mt-1 opacity-70">{b.l}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Inquiry card */}
+        <div className="md:col-span-6 reveal">
+          <div className="bg-black text-white rounded-3xl p-7 md:p-9 shadow-2xl">
+            <div className="flex items-center gap-2 text-xs font-bold tracking-widest uppercase text-[color:var(--ps-yellow)]">
+              <span className="pulse-dot" style={{ background: "#FFC107" }} /> Bulk Inquiry
+            </div>
+            <h3 className="font-display text-2xl font-bold mt-3">Tell us your requirement</h3>
+
+            {/* Role selector */}
+            <div className="mt-6">
+              <div className="text-[11px] font-bold uppercase tracking-widest text-white/60 mb-2">I am a</div>
+              <div className="flex flex-wrap gap-2">
+                {roles.map((r) => (
+                  <button
+                    key={r}
+                    type="button"
+                    onClick={() => setRole(r)}
+                    className={`text-xs font-semibold px-3 py-2 rounded-full border transition ${
+                      role === r
+                        ? "bg-[color:var(--ps-yellow)] text-black border-[color:var(--ps-yellow)]"
+                        : "bg-white/5 text-white/80 border-white/15 hover:border-white/40"
+                    }`}
+                    data-testid={`wholesale-role-${r.replace(/[^a-z0-9]/gi, "-").toLowerCase()}`}
+                  >
+                    {r}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Quantity slider */}
+            <div className="mt-7">
+              <div className="flex items-center justify-between mb-3">
+                <div className="text-[11px] font-bold uppercase tracking-widest text-white/60">Estimated quantity</div>
+                <div className="font-display font-bold text-2xl text-[color:var(--ps-yellow)]" data-testid="wholesale-qty-value">{qty} <span className="text-xs text-white/60 font-sans font-medium tracking-wide">units</span></div>
+              </div>
+              <input
+                type="range"
+                min="10"
+                max="500"
+                step="10"
+                value={qty}
+                onChange={(e) => setQty(Number(e.target.value))}
+                className="ws-range w-full"
+                style={{ "--val": `${((qty - 10) / 490) * 100}%` }}
+                data-testid="wholesale-qty-slider"
+              />
+              <div className="flex justify-between text-[10px] text-white/40 tracking-widest mt-2">
+                <span>10</span><span>100</span><span>250</span><span>500+</span>
+              </div>
+            </div>
+
+            <WABtn msg={msg} label="Send Inquiry on WhatsApp" size="lg" className="mt-8 w-full" testId="wholesale-wa-btn" />
+            <a href={`tel:${PHONE_TEL}`} className="mt-3 w-full btn-outline-light" data-testid="wholesale-call-btn">
+              <Phone className="w-4 h-4" /> Or call {PHONE_DISPLAY}
+            </a>
+
+            <div className="mt-5 text-[11px] text-white/50 text-center">
+              We reply to bulk inquiries within 2 working hours.
+            </div>
+          </div>
+        </div>
+      </div>
+      <EnergyDivider />
+    </section>
+  );
+};
 const VideoDemo = ({ onOpen }) => (
   <section id="watch-demo" className="py-20 md:py-28 bg-black text-white relative overflow-hidden" data-testid="video-demo-section">
     {/* subtle aurora for the dark section */}
@@ -1397,6 +1496,7 @@ function App() {
         <Benefits />
         <HowItWorks />
         <Testimonials />
+        <Wholesale />
         <Policy />
         <FAQSection />
         <FinalCTA />

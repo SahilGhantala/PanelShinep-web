@@ -689,3 +689,45 @@ img { content-visibility: auto; }
     cursor: pointer; transition: all 0.2s ease; z-index: 10;
 }
 .video-close:hover { background: var(--ps-yellow); color: var(--ps-black); border-color: var(--ps-yellow); transform: rotate(90deg); }
+
+/* ============================================================
+   WHOLESALE section — custom range slider & light outline btn
+   ============================================================ */
+.btn-outline-light {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 0.5rem; padding: 0.85rem 1.5rem;
+    background: transparent; color: #fff;
+    border-radius: 999px; font-weight: 700; font-size: 0.9rem;
+    border: 2px solid rgba(255, 255, 255, 0.3); cursor: pointer;
+    transition: all 0.2s ease;
+}
+.btn-outline-light:hover { border-color: var(--ps-yellow); color: var(--ps-yellow); transform: translateY(-2px); }
+
+.ws-range {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 6px;
+    background: linear-gradient(to right, var(--ps-yellow) 0%, var(--ps-yellow) var(--val, 10%), rgba(255,255,255,0.12) var(--val, 10%), rgba(255,255,255,0.12) 100%);
+    border-radius: 999px;
+    outline: none;
+}
+.ws-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--ps-yellow);
+    border: 3px solid #0A0A0A;
+    cursor: pointer;
+    box-shadow: 0 0 0 4px rgba(255, 193, 7, 0.2);
+    transition: transform 0.15s ease;
+}
+.ws-range::-webkit-slider-thumb:hover { transform: scale(1.15); }
+.ws-range::-moz-range-thumb {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--ps-yellow);
+    border: 3px solid #0A0A0A;
+    cursor: pointer;
+    box-shadow: 0 0 0 4px rgba(255, 193, 7, 0.2);
+}
