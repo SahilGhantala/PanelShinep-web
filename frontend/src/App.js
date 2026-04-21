@@ -42,6 +42,8 @@ const BEFORE_IMG =
   "https://customer-assets.emergentagent.com/job_37e035fb-d510-4e9a-9d2d-ba5ce294bd51/artifacts/ibyyap9z_before%20image.jpg";
 const AFTER_IMG =
   "https://customer-assets.emergentagent.com/job_37e035fb-d510-4e9a-9d2d-ba5ce294bd51/artifacts/gb9ha0mi_after%20image.png";
+const LIQUID_IMG =
+  "https://customer-assets.emergentagent.com/job_clean-panels-fast/artifacts/34zi93nt_ChatGPT%20Image%20Apr%2021%2C%202026%2C%2003_16_57%20PM.png";
 
 const SIZES = [
   { id: "8ft", label: "8 ft", actual: 2999, sale: 1999, blurb: "Small rooftops · 1–2 kW" },
@@ -326,88 +328,199 @@ const StaggerHeadline = () => (
   </h1>
 );
 
-const Hero = () => (
-  <section id="top" className="relative overflow-hidden hero-grid" data-testid="hero-section">
-    {/* Animated sun behind content */}
-    <div className="absolute top-10 -right-20 md:right-0 pointer-events-none opacity-60 md:opacity-90">
-      <SolarSun />
+/* Animated circular efficiency gauge — SVG stroke-dashoffset */
+const EfficiencyGauge = ({ target = 100 }) => {
+  const [ref, val] = useCountUp(target, 2000, "%", "+");
+  const circ = 2 * Math.PI * 46;
+  const [offset, setOffset] = useState(circ);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            setOffset(circ * (1 - 0.75)); // fills to 75% of ring
+            io.disconnect();
+          }
+        });
+      },
+      { threshold: 0.4 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [ref, circ]);
+  return (
+    <div ref={ref} className="relative w-28 h-28" aria-hidden="true">
+      <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
+        <circle cx="50" cy="50" r="46" fill="none" stroke="rgba(0,0,0,0.08)" strokeWidth="5" />
+        <circle
+          cx="50"
+          cy="50"
+          r="46"
+          fill="none"
+          stroke="url(#gaugeGrad)"
+          strokeWidth="5"
+          strokeLinecap="round"
+          strokeDasharray={circ}
+          strokeDashoffset={offset}
+          style={{ transition: "stroke-dashoffset 2s cubic-bezier(0.2, 0.8, 0.2, 1)" }}
+        />
+        <defs>
+          <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#FFC107" />
+            <stop offset="100%" stopColor="#E6A800" />
+          </linearGradient>
+        </defs>
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center">
+        <div className="font-display font-bold text-2xl leading-none">{val}</div>
+        <div className="text-[10px] tracking-widest uppercase text-black/50 mt-1">Output</div>
+      </div>
     </div>
+  );
+};
 
-    <div className="ps-container pt-10 md:pt-16 pb-14 md:pb-20 grid md:grid-cols-12 gap-10 items-center relative z-10">
-      <div className="md:col-span-7 relative z-10">
-        <div className="inline-flex items-center gap-2 bg-[color:var(--ps-yellow)]/20 border border-[color:var(--ps-yellow)]/60 rounded-full px-3 py-1.5 text-xs font-semibold tracking-wide stagger-word" style={{ animationDelay: "0s" }}>
-          <span className="pulse-dot" />
-          Made for Indian rooftops · Trusted by 5000+ homes
+/* Premium ticker — rolling stats */
+const HeroTicker = () => {
+  const stats = [
+    { k: "5,000+", v: "Indian homes" },
+    { k: "4.8★", v: "1247 reviews" },
+    { k: "30%", v: "Avg. efficiency boost" },
+    { k: "24hr", v: "Pan-India dispatch" },
+  ];
+  return (
+    <div className="mt-10 border-y border-black/10 py-5 grid grid-cols-2 md:grid-cols-4 gap-6">
+      {stats.map((s, i) => (
+        <div key={i} className="reveal" style={{ transitionDelay: `${i * 0.08}s` }}>
+          <div className="font-display font-bold text-xl sm:text-2xl leading-none">{s.k}</div>
+          <div className="text-[11px] tracking-widest uppercase text-black/50 mt-2">{s.v}</div>
+        </div>
+      ))}
+    </div>
+  );
+};
+
+const Hero = () => {
+  const imgRef = useRef(null);
+
+  // Subtle parallax on mouse move
+  useEffect(() => {
+    const el = imgRef.current;
+    if (!el) return;
+    const onMove = (e) => {
+      const rect = el.getBoundingClientRect();
+      const x = (e.clientX - rect.left - rect.width / 2) / rect.width;
+      const y = (e.clientY - rect.top - rect.height / 2) / rect.height;
+      el.style.setProperty("--px", `${x * 12}px`);
+      el.style.setProperty("--py", `${y * 12}px`);
+      el.style.setProperty("--rx", `${-y * 4}deg`);
+      el.style.setProperty("--ry", `${x * 6}deg`);
+    };
+    const onLeave = () => {
+      el.style.setProperty("--px", "0px");
+      el.style.setProperty("--py", "0px");
+      el.style.setProperty("--rx", "0deg");
+      el.style.setProperty("--ry", "0deg");
+    };
+    el.addEventListener("mousemove", onMove);
+    el.addEventListener("mouseleave", onLeave);
+    return () => {
+      el.removeEventListener("mousemove", onMove);
+      el.removeEventListener("mouseleave", onLeave);
+    };
+  }, []);
+
+  return (
+    <section id="top" className="relative overflow-hidden bg-white" data-testid="hero-section">
+      {/* Premium aurora glow background */}
+      <div className="aurora aurora-1" aria-hidden="true" />
+      <div className="aurora aurora-2" aria-hidden="true" />
+      <div className="hero-noise" aria-hidden="true" />
+
+      <div className="ps-container pt-10 md:pt-16 pb-14 md:pb-24 grid md:grid-cols-12 gap-10 md:gap-14 items-center relative z-10">
+        <div className="md:col-span-7 relative z-10">
+          <div className="inline-flex items-center gap-2.5 bg-black text-white rounded-full pl-1.5 pr-3.5 py-1.5 text-xs font-semibold tracking-wide stagger-word" style={{ animationDelay: "0s" }}>
+            <span className="inline-flex w-6 h-6 rounded-full bg-[color:var(--ps-yellow)] items-center justify-center">
+              <Sun className="w-3.5 h-3.5 text-black" />
+            </span>
+            Trusted by 5,000+ Indian homes
+          </div>
+
+          <StaggerHeadline />
+
+          <h2 className="mt-4 text-lg md:text-xl font-medium text-black/70 stagger-word max-w-xl" style={{ animationDelay: "0.7s" }}>
+            Dirty solar panels = power loss. Restore up to 30% efficiency with a premium, water-fed, telescopic cleaning kit engineered for Indian rooftops.
+          </h2>
+
+          <div className="mt-7 flex flex-wrap gap-3 stagger-word" style={{ animationDelay: "0.85s" }}>
+            <a href="#product" className="btn-primary" data-testid="hero-buy-btn">
+              Buy Now <ArrowRight className="w-4 h-4" />
+            </a>
+            <WABtn label="WhatsApp Order" testId="hero-wa-btn" />
+          </div>
+
+          <HeroTicker />
         </div>
 
-        <StaggerHeadline />
+        {/* Premium product visual */}
+        <div className="md:col-span-5 relative perspective">
+          <div ref={imgRef} className="hero-stage" data-testid="hero-visual">
+            {/* Soft radial glow */}
+            <div className="hero-glow" />
 
-        <h2 className="mt-4 text-lg md:text-xl font-semibold text-black/70 stagger-word" style={{ animationDelay: "0.7s" }}>
-          Dirty Solar Panels = Power Loss.
-        </h2>
-
-        <p className="mt-3 text-base text-black/60 max-w-xl stagger-word" style={{ animationDelay: "0.85s" }}>
-          Increase solar efficiency by up to <span className="font-bold text-black">30%</span> with PanelShine — the telescopic, water-fed cleaning kit engineered for Indian dust, pollution and bird droppings.
-        </p>
-
-        <div className="mt-7 flex flex-wrap gap-3 stagger-word" style={{ animationDelay: "1s" }}>
-          <a href="#product" className="btn-primary" data-testid="hero-buy-btn">
-            Buy Now <ArrowRight className="w-4 h-4" />
-          </a>
-          <WABtn label="WhatsApp Order" testId="hero-wa-btn" />
-        </div>
-
-        <div className="mt-8 grid grid-cols-3 max-w-lg gap-4 stagger-word" style={{ animationDelay: "1.15s" }}>
-          {[
-            { icon: <Sun className="w-4 h-4" />, text: "Made for Indian Conditions" },
-            { icon: <ShieldCheck className="w-4 h-4" />, text: "Easy DIY Cleaning" },
-            { icon: <IndianRupee className="w-4 h-4" />, text: "Save Electricity Bills" },
-          ].map((b, i) => (
-            <div key={i} className="flex items-start gap-2 text-xs font-semibold" data-testid={`trust-badge-${i}`}>
-              <span className="mt-0.5 w-6 h-6 rounded-full bg-black text-[color:var(--ps-yellow)] flex items-center justify-center flex-shrink-0">
-                {b.icon}
-              </span>
-              <span className="leading-snug">{b.text}</span>
+            {/* Main product image */}
+            <div className="hero-product">
+              <img
+                src={AFTER_IMG}
+                alt="PanelShine water-fed telescopic solar panel cleaning brush on Indian rooftop"
+                className="w-full h-full object-cover rounded-3xl"
+                loading="eager"
+                data-testid="hero-image"
+              />
+              {/* Scanning line overlay */}
+              <div className="scan-line" aria-hidden="true" />
             </div>
-          ))}
+
+            {/* Floating gauge card */}
+            <div className="hero-card hero-card-gauge">
+              <EfficiencyGauge target={100} />
+            </div>
+
+            {/* Floating price card */}
+            <div className="hero-card hero-card-price">
+              <div className="text-[9px] tracking-[0.18em] font-bold text-black/50 uppercase">Starting</div>
+              <div className="font-display text-3xl font-bold leading-none mt-1">₹1,999</div>
+              <div className="text-[10px] text-black/40 line-through mt-0.5">₹2,999</div>
+              <div className="mt-2 text-[10px] text-black/60 flex items-center gap-1">
+                <span className="pulse-dot" /> In stock · ships 24h
+              </div>
+            </div>
+
+            {/* Floating efficiency pill */}
+            <div className="hero-card hero-card-boost">
+              <div className="w-8 h-8 rounded-full bg-black flex items-center justify-center">
+                <Zap className="w-4 h-4 text-[color:var(--ps-yellow)]" />
+              </div>
+              <div>
+                <div className="text-[10px] text-black/50 tracking-widest uppercase">Efficiency</div>
+                <div className="font-display font-bold text-lg leading-none">+30%</div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div className="md:col-span-5 relative">
-        <div className="relative aspect-square rounded-3xl overflow-hidden bg-[color:var(--ps-gray-100)] reveal">
-          {/* Charging solar grid overlay */}
-          <ChargingGrid cols={10} rows={7} className="z-10" />
-          <img
-            src={AFTER_IMG}
-            alt="PanelShine water-fed telescopic solar panel cleaning brush on Indian rooftop"
-            className="w-full h-full object-cover relative z-0"
-            loading="eager"
-            data-testid="hero-image"
-          />
-          <div className="absolute top-4 left-4 bg-black text-white rounded-full px-3 py-1.5 text-xs font-bold tracking-wide z-20">
-            ★ 4.8 (1247 reviews)
-          </div>
-          <div className="absolute bottom-4 right-4 bg-white rounded-2xl px-4 py-3 shadow-xl z-20 float-y">
-            <div className="text-[10px] tracking-widest font-semibold text-black/60 uppercase">From</div>
-            <div className="font-display text-2xl font-bold leading-none">₹1,999</div>
-            <div className="text-[10px] text-black/50 line-through">₹2,999</div>
-          </div>
-        </div>
-
-        <div className="absolute -bottom-5 -left-5 hidden md:flex items-center gap-3 bg-white border border-black/10 rounded-2xl px-4 py-3 shadow-xl float-y" style={{ animationDelay: "0.6s" }}>
-          <div className="w-9 h-9 rounded-full bg-black flex items-center justify-center">
-            <Zap className="w-5 h-5 text-[color:var(--ps-yellow)]" />
-          </div>
-          <div>
-            <div className="text-xs text-black/60">Efficiency boost</div>
-            <div className="font-display font-bold text-lg leading-none">+30%</div>
-          </div>
-        </div>
+      {/* Premium scroll indicator */}
+      <div className="scroll-indicator" aria-hidden="true">
+        <span>Scroll</span>
+        <div className="scroll-line" />
       </div>
-    </div>
-    <EnergyDivider />
-  </section>
-);
+
+      <EnergyDivider />
+    </section>
+  );
+};
 
 /* Stat with count-up */
 const AnimatedStat = ({ value, suffix = "", prefix = "", label, icon }) => {
@@ -630,14 +743,14 @@ const ProductLiquid = () => (
           PanelShine Eco-Friendly Cleaning Liquid
         </h2>
         <p className="mt-3 text-black/60 max-w-md">
-          A concentrated formula that dissolves oil, dust and bird droppings without harming the anti-reflective coating of your panels.
+          A professional-grade concentrated formula that dissolves oil, dust and bird droppings — gentle on the anti-reflective coating of your panels.
         </p>
         <ul className="mt-6 space-y-3 text-sm">
           {[
-            "100% Eco-friendly & biodegradable",
-            "Removes oil, dust & bird droppings",
-            "Boosts panel efficiency instantly",
-            "Safe for all solar panel types",
+            "Concentration Formula — 1 L cleans 150+ panels",
+            "No side effect on panels (anti-reflective safe)",
+            "Eco-friendly & biodegradable",
+            "Removes oil, dust, bird droppings & pollutants",
           ].map((t, i) => (
             <li key={i} className="flex items-center gap-3" data-testid={`liquid-feature-${i}`}>
               <span className="w-5 h-5 rounded-full bg-[color:var(--ps-yellow)] flex items-center justify-center flex-shrink-0">
@@ -667,19 +780,32 @@ const ProductLiquid = () => (
       </div>
 
       <div className="reveal order-1 md:order-2">
-        <div className="relative aspect-[4/5] rounded-3xl overflow-hidden bg-gradient-to-br from-black to-black/80 p-8 flex items-center justify-center">
-          <div className="absolute inset-0 opacity-30 grain" />
-          <div className="relative z-10 w-48 md:w-60 aspect-[2/5] rounded-[2rem] bg-gradient-to-b from-[color:var(--ps-yellow)] via-[#FFD54F] to-[#FFA000] shadow-2xl flex flex-col items-center justify-end p-4 float-y">
-            <div className="w-10 h-10 rounded-full bg-black absolute -top-5 left-1/2 -translate-x-1/2" />
-            <div className="w-20 h-3 rounded-full bg-black/80 absolute -top-2 left-1/2 -translate-x-1/2" />
-            <div className="bg-black rounded-xl w-full p-3 text-center text-white">
-              <div className="font-display font-bold text-sm">PanelShine</div>
-              <div className="text-[9px] tracking-widest uppercase opacity-70">Solar Clean</div>
-              <div className="mt-2 text-[10px] border-t border-white/20 pt-2">500 ml · Eco Formula</div>
-            </div>
+        <div className="relative aspect-[4/5] rounded-3xl overflow-hidden bg-gradient-to-br from-slate-900 via-black to-slate-900">
+          {/* Soft glow */}
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_55%,rgba(255,193,7,0.18),transparent_60%)]" />
+          {/* Water splash glows */}
+          <div className="absolute -top-10 -left-10 w-48 h-48 rounded-full bg-[color:var(--ps-yellow)]/10 blur-3xl" />
+          <div className="absolute bottom-0 right-0 w-56 h-56 rounded-full bg-sky-400/15 blur-3xl" />
+
+          <img
+            src={LIQUID_IMG}
+            alt="PanelShine Solar Panel Cleaner liquid bottle with water splash"
+            className="absolute inset-0 w-full h-full object-cover"
+            loading="lazy"
+            data-testid="liquid-image"
+          />
+
+          {/* Floating tag */}
+          <div className="absolute top-5 left-5 bg-white/95 backdrop-blur rounded-full px-3 py-1.5 text-[10px] tracking-[0.18em] uppercase font-bold flex items-center gap-1.5">
+            <span className="pulse-dot" /> New Arrival
           </div>
-          <div className="absolute top-6 left-6 text-white/90 text-xs tracking-widest uppercase">New</div>
-          <div className="absolute bottom-6 right-6 text-white/70 text-xs font-mono">500ml</div>
+          <div className="absolute bottom-5 left-5 right-5 bg-white/95 backdrop-blur rounded-2xl px-4 py-3 flex items-center justify-between">
+            <div>
+              <div className="text-[10px] tracking-widest uppercase text-black/50">Concentration</div>
+              <div className="font-display font-bold text-sm mt-0.5">1 L cleans 150+ panels</div>
+            </div>
+            <div className="font-display font-bold text-xl">₹499</div>
+          </div>
         </div>
       </div>
     </div>
