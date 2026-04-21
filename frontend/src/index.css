@@ -580,3 +580,112 @@ img { content-visibility: auto; }
     .aurora-1 { width: 340px; height: 340px; }
     .aurora-2 { width: 280px; height: 280px; }
 }
+
+/* ============================================================
+   VIDEO — Watch Demo button, thumbnail, modal
+   ============================================================ */
+
+/* Ghost "Watch Demo" button (hero) */
+.btn-ghost-play {
+    display: inline-flex; align-items: center; gap: 0.6rem;
+    padding: 0.95rem 1.5rem;
+    background: transparent; color: var(--ps-black);
+    border-radius: 999px; font-weight: 700; font-size: 0.95rem;
+    border: 2px solid rgba(0, 0, 0, 0.12); cursor: pointer;
+    transition: all 0.2s ease;
+}
+.btn-ghost-play:hover { border-color: var(--ps-black); transform: translateY(-2px); }
+.btn-ghost-play .play-icon {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 26px; height: 26px; border-radius: 999px;
+    background: var(--ps-yellow); color: var(--ps-black);
+    transition: transform 0.25s ease;
+}
+.btn-ghost-play:hover .play-icon { transform: scale(1.12); }
+
+/* Video thumbnail card (demo section) */
+.video-thumb {
+    position: relative; display: block; width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 1.5rem; overflow: hidden;
+    border: 0; padding: 0; cursor: pointer;
+    background: #0a0a0a;
+    transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.4s ease;
+    box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.5);
+}
+.video-thumb img {
+    width: 100%; height: 100%; object-fit: cover;
+    transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.video-thumb:hover { transform: translateY(-4px); box-shadow: 0 40px 80px -20px rgba(255, 193, 7, 0.4); }
+.video-thumb:hover img { transform: scale(1.06); }
+
+.video-thumb-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0.15) 40%, rgba(0,0,0,0.7) 100%);
+    pointer-events: none;
+}
+
+/* Play button with pulsing rings */
+.video-play-btn {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 88px; height: 88px; border-radius: 50%;
+    background: var(--ps-yellow);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 20px 40px rgba(255, 193, 7, 0.5);
+    transition: transform 0.3s ease;
+    z-index: 2;
+}
+.video-thumb:hover .video-play-btn { transform: translate(-50%, -50%) scale(1.08); }
+.video-play-pulse {
+    position: absolute; inset: 0; border-radius: 50%;
+    border: 2px solid var(--ps-yellow);
+    animation: video-pulse 2.4s ease-out infinite;
+    pointer-events: none;
+}
+.video-play-pulse-2 { animation-delay: 1.2s; }
+@keyframes video-pulse {
+    0% { transform: scale(1); opacity: 1; }
+    100% { transform: scale(2.2); opacity: 0; }
+}
+
+/* Modal */
+.video-modal {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(0, 0, 0, 0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 1.5rem;
+    animation: modal-in 0.3s ease;
+}
+@keyframes modal-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+.video-frame {
+    position: relative;
+    width: 100%; max-width: 1100px;
+    aspect-ratio: 16 / 9;
+    border-radius: 1.25rem; overflow: hidden;
+    box-shadow: 0 40px 100px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.06);
+    animation: frame-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes frame-in {
+    from { transform: scale(0.92); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+.video-frame iframe {
+    width: 100%; height: 100%; border: 0; display: block;
+}
+.video-close {
+    position: absolute; top: 1.5rem; right: 1.5rem;
+    width: 44px; height: 44px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: all 0.2s ease; z-index: 10;
+}
+.video-close:hover { background: var(--ps-yellow); color: var(--ps-black); border-color: var(--ps-yellow); transform: rotate(90deg); }

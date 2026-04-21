@@ -24,6 +24,8 @@ import {
   Truck,
   ChevronRight,
   GripVertical,
+  Play,
+  X,
 } from "lucide-react";
 
 /* ----------------------------- Constants ----------------------------- */
@@ -51,6 +53,11 @@ const SIZES = [
   { id: "16ft", label: "16 ft", actual: 3699, sale: 2499, blurb: "Large systems · 6–10 kW+" },
 ];
 const WATER_DISCOUNT = 300;
+
+/* YouTube demo video */
+const YT_ID = "8dsV3q37Ysg";
+const YT_THUMB = `https://img.youtube.com/vi/${YT_ID}/maxresdefault.jpg`;
+const YT_EMBED = `https://www.youtube.com/embed/${YT_ID}?autoplay=1&rel=0&modestbranding=1`;
 
 /* ----------------------------- Helpers ----------------------------- */
 const buildWA = (msg) =>
@@ -127,8 +134,50 @@ const Logo = ({ size = 36 }) => (
 );
 
 /* ============================================================
-   Components — Small UI primitives
+   Video Modal (YouTube lightbox)
    ============================================================ */
+const VideoModal = ({ open, onClose }) => {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e) => e.key === "Escape" && onClose();
+    document.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [open, onClose]);
+
+  if (!open) return null;
+  return (
+    <div
+      className="video-modal"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      data-testid="video-modal"
+    >
+      <button
+        className="video-close"
+        onClick={onClose}
+        aria-label="Close video"
+        data-testid="video-close-btn"
+      >
+        <X className="w-6 h-6" />
+      </button>
+      <div className="video-frame" onClick={(e) => e.stopPropagation()}>
+        <iframe
+          src={YT_EMBED}
+          title="PanelShine Solar Cleaning Brush Demo"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowFullScreen
+          data-testid="video-iframe"
+        />
+      </div>
+    </div>
+  );
+};
 const WhatsAppIcon = ({ className = "w-5 h-5" }) => (
   <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
     <path d="M20.52 3.48A11.78 11.78 0 0 0 12.06 0C5.5 0 .14 5.33.14 11.88a11.7 11.7 0 0 0 1.6 5.93L0 24l6.35-1.67a11.85 11.85 0 0 0 5.7 1.45h.01c6.56 0 11.91-5.33 11.91-11.88a11.78 11.78 0 0 0-3.45-8.42ZM12.06 21.8h-.01a9.86 9.86 0 0 1-5.03-1.38l-.36-.21-3.77.99 1.01-3.67-.24-.38a9.82 9.82 0 0 1-1.52-5.28c0-5.45 4.45-9.88 9.92-9.88a9.86 9.86 0 0 1 9.92 9.89c0 5.45-4.45 9.92-9.92 9.92Zm5.44-7.4c-.3-.15-1.77-.87-2.04-.97-.27-.1-.47-.15-.66.15-.2.3-.76.97-.93 1.17-.17.2-.34.22-.64.07-.3-.15-1.26-.46-2.4-1.48-.88-.79-1.48-1.77-1.65-2.07-.17-.3-.02-.46.13-.61.14-.14.3-.37.45-.55.15-.19.2-.3.3-.5.1-.2.05-.38-.02-.53-.07-.15-.66-1.59-.9-2.18-.24-.57-.48-.5-.66-.51l-.56-.01a1.08 1.08 0 0 0-.78.36c-.27.3-1.02.99-1.02 2.43s1.05 2.82 1.2 3.02c.15.2 2.06 3.14 5 4.4.7.3 1.24.47 1.67.61.7.22 1.33.19 1.83.12.56-.08 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.34Z"/>
@@ -296,6 +345,7 @@ const Nav = () => (
       </a>
       <nav className="hidden md:flex items-center gap-8 text-sm font-medium">
         <a href="#product" className="hover:text-black/70" data-testid="nav-product">Product</a>
+        <a href="#watch-demo" className="hover:text-black/70" data-testid="nav-demo">Demo</a>
         <a href="#compare" className="hover:text-black/70" data-testid="nav-compare">Before/After</a>
         <a href="#sizes" className="hover:text-black/70" data-testid="nav-sizes">Size Guide</a>
         <a href="#faq" className="hover:text-black/70" data-testid="nav-faq">FAQ</a>
@@ -401,7 +451,7 @@ const HeroTicker = () => {
   );
 };
 
-const Hero = () => {
+const Hero = ({ onWatchDemo }) => {
   const imgRef = useRef(null);
 
   // Subtle parallax on mouse move
@@ -458,6 +508,17 @@ const Hero = () => {
               Buy Now <ArrowRight className="w-4 h-4" />
             </a>
             <WABtn label="WhatsApp Order" testId="hero-wa-btn" />
+            <button
+              type="button"
+              onClick={onWatchDemo}
+              className="btn-ghost-play"
+              data-testid="hero-watch-demo-btn"
+            >
+              <span className="play-icon">
+                <Play className="w-3.5 h-3.5 fill-current" />
+              </span>
+              Watch Demo
+            </button>
           </div>
 
           <HeroTicker />
@@ -1234,17 +1295,101 @@ const FloatingWA = () => (
   </a>
 );
 
+/* Dedicated Video Demo section */
+const VideoDemo = ({ onOpen }) => (
+  <section id="watch-demo" className="py-20 md:py-28 bg-black text-white relative overflow-hidden" data-testid="video-demo-section">
+    {/* subtle aurora for the dark section */}
+    <div className="absolute -top-20 left-1/2 -translate-x-1/2 w-[800px] h-[400px] rounded-full blur-3xl opacity-25 pointer-events-none"
+      style={{ background: "radial-gradient(circle, #FFC107, transparent 70%)" }} />
+
+    <div className="ps-container relative z-10">
+      <div className="grid md:grid-cols-12 gap-10 items-center">
+        <div className="md:col-span-5 reveal">
+          <Eyebrow light>Watch Demo</Eyebrow>
+          <h2 className="font-display text-4xl sm:text-5xl font-bold mt-4 leading-tight">
+            See PanelShine<br /> in action
+          </h2>
+          <p className="mt-4 text-white/70 max-w-md">
+            Watch our 2-minute video demo: how to attach the brush, extend the telescopic pole, and clean an entire rooftop in under 10 minutes — from the ground, without a ladder.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <button type="button" onClick={onOpen} className="btn-primary" data-testid="demo-watch-btn">
+              <Play className="w-4 h-4 fill-current" /> Play Video
+            </button>
+            <WABtn label="Order After Watching" testId="demo-wa-btn" />
+          </div>
+
+          <div className="mt-10 grid grid-cols-3 gap-4 text-xs">
+            <div>
+              <div className="font-display font-bold text-2xl text-[color:var(--ps-yellow)]">10 min</div>
+              <div className="text-white/50 mt-1 tracking-wide">Full rooftop</div>
+            </div>
+            <div>
+              <div className="font-display font-bold text-2xl text-[color:var(--ps-yellow)]">0</div>
+              <div className="text-white/50 mt-1 tracking-wide">Ladder required</div>
+            </div>
+            <div>
+              <div className="font-display font-bold text-2xl text-[color:var(--ps-yellow)]">+30%</div>
+              <div className="text-white/50 mt-1 tracking-wide">Output gain</div>
+            </div>
+          </div>
+        </div>
+
+        <div className="md:col-span-7 reveal">
+          <button
+            type="button"
+            onClick={onOpen}
+            className="video-thumb group"
+            aria-label="Play PanelShine demo video"
+            data-testid="demo-thumbnail-btn"
+          >
+            <img
+              src={YT_THUMB}
+              alt="PanelShine solar panel cleaning brush demo video thumbnail"
+              loading="lazy"
+              onError={(e) => {
+                e.currentTarget.src = `https://img.youtube.com/vi/${YT_ID}/hqdefault.jpg`;
+              }}
+            />
+            {/* gradient overlay */}
+            <div className="video-thumb-overlay" />
+            {/* play button */}
+            <span className="video-play-btn">
+              <span className="video-play-pulse" />
+              <span className="video-play-pulse video-play-pulse-2" />
+              <Play className="w-8 h-8 fill-black text-black translate-x-0.5" />
+            </span>
+            {/* Bottom info strip */}
+            <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-white">
+              <div className="text-xs tracking-widest uppercase font-bold">Demo · 2 min</div>
+              <div className="text-xs font-semibold bg-white/10 backdrop-blur border border-white/20 rounded-full px-3 py-1.5">
+                HD · YouTube
+              </div>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+    <EnergyDivider />
+  </section>
+);
+
 /* ----------------------------- App ----------------------------- */
 function App() {
   useReveal();
+  const [videoOpen, setVideoOpen] = useState(false);
+  const openVideo = () => setVideoOpen(true);
+  const closeVideo = () => setVideoOpen(false);
+
   return (
     <div className="App" data-testid="app-root">
       <OfferBar />
       <Nav />
       <main>
-        <Hero />
+        <Hero onWatchDemo={openVideo} />
         <Problem />
         <Solution />
+        <VideoDemo onOpen={openVideo} />
         <ProductMain />
         <ProductLiquid />
         <Compare />
@@ -1258,6 +1403,7 @@ function App() {
       </main>
       <Footer />
       <FloatingWA />
+      <VideoModal open={videoOpen} onClose={closeVideo} />
     </div>
   );
 }
