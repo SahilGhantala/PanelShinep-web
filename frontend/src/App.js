@@ -26,6 +26,7 @@ import {
   GripVertical,
   Play,
   X,
+  Menu,
 } from "lucide-react";
 
 /* ----------------------------- Constants ----------------------------- */
@@ -337,30 +338,73 @@ const OfferBar = () => (
   </div>
 );
 
-const Nav = () => (
-  <header className="sticky top-0 z-40 bg-white/85 backdrop-blur border-b border-black/5" data-testid="navbar">
-    <div className="ps-container flex items-center justify-between py-3">
-      <a href="#top" className="flex items-center gap-2.5" data-testid="logo-link">
-        <Logo size={38} />
-        <span className="font-display font-bold text-xl tracking-tight">PanelShine</span>
-      </a>
-      <nav className="hidden md:flex items-center gap-7 text-sm font-medium">
-        <a href="#product" className="hover:text-black/70" data-testid="nav-product">Product</a>
-        <a href="#watch-demo" className="hover:text-black/70" data-testid="nav-demo">Demo</a>
-        <a href="#compare" className="hover:text-black/70" data-testid="nav-compare">Before/After</a>
-        <a href="#sizes" className="hover:text-black/70" data-testid="nav-sizes">Size Guide</a>
-        <a href="#wholesale" className="hover:text-black/70 text-[color:var(--ps-yellow-dark)] font-semibold" data-testid="nav-wholesale">Wholesale</a>
-        <a href="#faq" className="hover:text-black/70" data-testid="nav-faq">FAQ</a>
-      </nav>
-      <div className="flex items-center gap-2">
-        <a href={`tel:${PHONE_TEL}`} className="hidden sm:inline-flex btn-outline-dark !py-2 !px-4 text-xs" data-testid="nav-call-btn">
-          <Phone className="w-4 h-4" /> Call
+const Nav = () => {
+  const [open, setOpen] = useState(false);
+  const navLinks = [
+    { href: "#product", label: "Product", id: "product" },
+    { href: "#watch-demo", label: "Demo", id: "demo" },
+    { href: "#compare", label: "Before/After", id: "compare" },
+    { href: "#sizes", label: "Size Guide", id: "sizes" },
+    { href: "#wholesale", label: "Wholesale", id: "wholesale", highlight: true },
+    { href: "#faq", label: "FAQ", id: "faq" },
+  ];
+  return (
+    <header className="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-black/5" data-testid="navbar">
+      <div className="ps-container flex items-center justify-between py-3 gap-3">
+        <a href="#top" className="flex items-center gap-2 flex-shrink-0" data-testid="logo-link">
+          <Logo size={34} />
+          <span className="font-display font-bold text-lg sm:text-xl tracking-tight">PanelShine</span>
         </a>
-        <WABtn label="Order" className="!py-2 !px-4 text-xs" testId="nav-wa-btn" />
+        <nav className="hidden lg:flex items-center gap-6 text-sm font-medium">
+          {navLinks.map((l) => (
+            <a
+              key={l.id}
+              href={l.href}
+              className={`hover:text-black/70 ${l.highlight ? "text-[color:var(--ps-yellow-dark)] font-semibold" : ""}`}
+              data-testid={`nav-${l.id}`}
+            >
+              {l.label}
+            </a>
+          ))}
+        </nav>
+        <div className="flex items-center gap-2">
+          <a href={`tel:${PHONE_TEL}`} className="hidden sm:inline-flex btn-outline-dark !py-2 !px-3 md:!px-4 text-xs" data-testid="nav-call-btn">
+            <Phone className="w-4 h-4" /> <span className="hidden md:inline">Call</span>
+          </a>
+          <WABtn label="Order" className="!py-2 !px-3 md:!px-4 text-xs" testId="nav-wa-btn" />
+          <button
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            className="lg:hidden w-10 h-10 rounded-full border-2 border-black flex items-center justify-center"
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+            data-testid="nav-toggle-btn"
+          >
+            {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
       </div>
-    </div>
-  </header>
-);
+      {/* Mobile drawer */}
+      {open && (
+        <div className="lg:hidden border-t border-black/10 bg-white" data-testid="nav-drawer">
+          <div className="ps-container py-4 grid gap-1">
+            {navLinks.map((l) => (
+              <a
+                key={l.id}
+                href={l.href}
+                onClick={() => setOpen(false)}
+                className={`block py-3 px-2 rounded-xl text-base font-semibold hover:bg-black/[0.04] ${l.highlight ? "text-[color:var(--ps-yellow-dark)]" : ""}`}
+                data-testid={`mobile-nav-${l.id}`}
+              >
+                {l.label}
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+    </header>
+  );
+};
 
 /* Stagger-reveal headline */
 const StaggerHeadline = () => (
@@ -392,7 +436,7 @@ const EfficiencyGauge = ({ target = 100 }) => {
       (entries) => {
         entries.forEach((e) => {
           if (e.isIntersecting) {
-            setOffset(0); // fills ring to 100%
+            setOffset(0);
             io.disconnect();
           }
         });
@@ -403,7 +447,7 @@ const EfficiencyGauge = ({ target = 100 }) => {
     return () => io.disconnect();
   }, [ref, circ]);
   return (
-    <div ref={ref} className="relative w-28 h-28" aria-hidden="true">
+    <div ref={ref} className="relative w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28" aria-hidden="true">
       <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
         <circle cx="50" cy="50" r="46" fill="none" stroke="rgba(0,0,0,0.08)" strokeWidth="5" />
         <circle
@@ -426,8 +470,8 @@ const EfficiencyGauge = ({ target = 100 }) => {
         </defs>
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <div className="font-display font-bold text-2xl leading-none">{val}</div>
-        <div className="text-[10px] tracking-widest uppercase text-black/50 mt-1">Output</div>
+        <div className="font-display font-bold text-lg sm:text-xl md:text-2xl leading-none">{val}</div>
+        <div className="text-[8px] sm:text-[9px] md:text-[10px] tracking-widest uppercase text-black/50 mt-0.5 md:mt-1">Output</div>
       </div>
     </div>
   );
@@ -689,7 +733,7 @@ const ProductMain = () => {
             <div className="grid grid-cols-5 gap-3">
               <div className="col-span-5 aspect-square rounded-3xl overflow-hidden bg-white border border-black/5 relative">
                 <img src={BRUSH_IMG_1} alt="PanelShine cleaning brush in action on solar panels" className="w-full h-full object-cover" loading="lazy" />
-                <div className="absolute top-4 right-4 bg-black text-white text-[10px] tracking-widest uppercase font-bold px-2 py-1 rounded-full flex items-center gap-1.5">
+                <div className="absolute bottom-4 right-4 bg-black text-white text-[10px] tracking-widest uppercase font-bold px-2.5 py-1.5 rounded-full flex items-center gap-1.5 shadow-lg">
                   <span className="pulse-dot" /> In Stock
                 </div>
               </div>
@@ -736,7 +780,7 @@ const ProductMain = () => {
                 <div className="text-sm font-bold tracking-wide uppercase">Choose Size</div>
                 <a href="#sizes" className="text-xs underline underline-offset-4 font-semibold">Size guide</a>
               </div>
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-3 gap-2 sm:gap-3">
                 {SIZES.map((s) => (
                   <button
                     key={s.id}
@@ -744,13 +788,13 @@ const ProductMain = () => {
                     className={`size-pill text-left ${sizeId === s.id ? "active" : ""}`}
                     data-testid={`size-option-${s.id}`}
                   >
-                    <div className="flex items-center justify-between">
-                      <div className="font-display font-bold text-lg leading-none">{s.label}</div>
+                    <div className="flex items-center justify-between gap-1">
+                      <div className="font-display font-bold text-base sm:text-lg leading-none">{s.label}</div>
                       {s.popular && (
-                        <span className="text-[9px] font-bold bg-[color:var(--ps-yellow)] text-black px-1.5 py-0.5 rounded-full">POPULAR</span>
+                        <span className="text-[8px] sm:text-[9px] font-bold bg-[color:var(--ps-yellow)] text-black px-1 py-0.5 rounded-full leading-none">POPULAR</span>
                       )}
                     </div>
-                    <div className={`text-[11px] mt-1.5 ${sizeId === s.id ? "text-white/70" : "text-black/50"}`}>
+                    <div className={`text-[10px] sm:text-[11px] mt-1.5 ${sizeId === s.id ? "text-white/70" : "text-black/50"}`}>
                       {s.blurb}
                     </div>
                   </button>
@@ -778,7 +822,7 @@ const ProductMain = () => {
             </label>
 
             <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <WABtn msg={msg} label="Buy Now on WhatsApp" size="lg" testId="product-wa-buy" />
+              <WABtn msg={msg} label="WhatsApp Order" size="lg" testId="product-wa-buy" />
               <a href={`tel:${PHONE_TEL}`} className="btn-outline-dark" data-testid="product-call-btn">
                 <Phone className="w-4 h-4" /> Call Now
               </a>
@@ -1233,7 +1277,9 @@ const FinalCTA = () => (
         <div className="mt-8 flex flex-wrap gap-3">
           <WABtn label="WhatsApp Now" size="lg" testId="final-wa-btn" />
           <a href={`tel:${PHONE_TEL}`} className="btn-dark" data-testid="final-call-btn">
-            <Phone className="w-4 h-4" /> Call Now · {PHONE_DISPLAY}
+            <Phone className="w-4 h-4" />
+            <span className="sm:hidden">Call Now</span>
+            <span className="hidden sm:inline">Call Now · {PHONE_DISPLAY}</span>
           </a>
         </div>
       </div>

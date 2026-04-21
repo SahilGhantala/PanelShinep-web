@@ -573,12 +573,50 @@ img { content-visibility: auto; }
 
 /* Mobile adjustments */
 @media (max-width: 767px) {
-    .hero-card-gauge { top: -2%; left: -4%; padding: 10px; transform: scale(0.72); transform-origin: top left; }
-    .hero-card-price { bottom: -2%; right: -2%; padding: 12px 14px; transform: scale(0.85); transform-origin: bottom right; }
+    .hero-stage {
+        /* Disable tilt/parallax on mobile to avoid weird transforms */
+        transform: none !important;
+    }
+    .hero-card {
+        /* Disable float animation on mobile so scale transforms aren't overridden */
+        animation: none;
+    }
+    .hero-card-gauge {
+        top: 8px; left: 8px;
+        padding: 8px;
+    }
+    .hero-card-gauge > div { width: 74px; height: 74px; }
+    .hero-card-gauge .font-display { font-size: 1.15rem; }
+    .hero-card-price {
+        bottom: 8px; right: 8px;
+        padding: 10px 14px;
+    }
+    .hero-card-price .font-display { font-size: 1.5rem; }
     .hero-card-boost { display: none; }
     .scroll-indicator { display: none; }
-    .aurora-1 { width: 340px; height: 340px; }
-    .aurora-2 { width: 280px; height: 280px; }
+    .aurora-1 { width: 300px; height: 300px; opacity: 0.5; }
+    .aurora-2 { width: 240px; height: 240px; opacity: 0.35; }
+
+    /* Wholesale card — tighter */
+    .ws-range { height: 5px; }
+
+    /* FAQ accordion tighter */
+    .faq-item { padding-left: 1rem; padding-right: 1rem; }
+}
+
+/* Tablet adjustments (768-1023) */
+@media (min-width: 768px) and (max-width: 1023px) {
+    .hero-card-gauge { transform: scale(0.85); transform-origin: top left; }
+    .hero-card-price { transform: scale(0.9); transform-origin: bottom right; }
+    .hero-card-boost { right: -4%; transform: scale(0.85); transform-origin: right center; }
+}
+
+/* Typography — mobile scale */
+@media (max-width: 640px) {
+    .ps-container { padding-left: 1rem; padding-right: 1rem; }
+    .num-outline { font-size: clamp(2.5rem, 14vw, 4.5rem); }
+    /* Reduce section vertical padding */
+    section { scroll-margin-top: 72px; }
 }
 
 /* ============================================================
